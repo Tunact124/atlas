@@ -1,0 +1,23 @@
+{
+    "required": true,
+    "package": "com.atlas.mixin",
+    "compatibilityLevel": "JAVA_21",
+    "plugin": "com.atlas.mixin.AtlasMixinPlugin",
+    "mixins": [
+        "ChunkStatusMixin",
+        "RegionFileMixin",
+        "generation.NoiseBasedChunkGeneratorMixin",
+        "generation.LevelChunkSectionMixin",
+        "generation.JigsawPlacementMixin",
+        "generation.StructureTemplatePaletteMixin"
+    ],
+    "client": [],
+    "server": [
+        "ChunkMapMixin",
+        "MinecraftServerMixin",
+        "ServerChunkCacheMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}
