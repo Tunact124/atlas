@@ -3,11 +3,6 @@ package com.atlas.memory;
 import com.atlas.config.AtlasConfig;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Tracks JVM memory pressure based on maximum memory usage.
- * Other modules (like ThreadPools and IO writers) throttle down if pressure
- * reaches CRITICAL.
- */
 public final class MemoryPressureService {
 
     private static final AtomicReference<MemoryPressureLevel> currentLevel = new AtomicReference<>(
@@ -20,7 +15,7 @@ public final class MemoryPressureService {
     public static void tick() {
         long now = System.currentTimeMillis();
         if (now - lastCheckMs < 1000)
-            return; // Check once per second max
+            return;  
         lastCheckMs = now;
 
         Runtime runtime = Runtime.getRuntime();

@@ -15,14 +15,6 @@ import java.nio.ByteOrder;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Manages tier transitions between Hot, Warm, and Cold storage.
- *
- * Hot  ↔ Warm: serialize/deserialize block data to/from off-heap SoA layout
- * Warm ↔ Cold: compress/decompress section data via ContentAdaptiveCompressor
- *
- * Uses ByteBuffer (stable Java 21 API) — no --enable-preview required.
- */
 public final class TierTransitionManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/TierTransition");
@@ -33,12 +25,6 @@ public final class TierTransitionManager {
         this.arenaManager = arenaManager;
     }
 
-    // ---- Hot → Warm ----
-
-    /**
-     * Serialize a heap LevelChunkSection into an off-heap SoA segment.
-     * Returns null on allocation failure or internal error.
-     */
     public TierBinding.Warm promoteHotToWarm(LevelChunkSection section, int sectionY) {
         try {
             Map<BlockState, Integer> palette = buildPalette(section);
@@ -51,7 +37,6 @@ public final class TierTransitionManager {
                 return null;
             }
 
-            // Zero fill
             for (int i = 0; i < seg.capacity(); i++) {
                 seg.put(i, (byte) 0);
             }
@@ -84,11 +69,6 @@ public final class TierTransitionManager {
         }
     }
 
-    // ---- Warm → Hot ----
-
-    /**
-     * Deserialize an off-heap SoA segment back into a heap LevelChunkSection.
-     */
     public TierBinding.Hot promoteWarmToHot(TierBinding.Warm warm) {
         try {
             ByteBuffer seg = warm.segment();
@@ -120,12 +100,6 @@ public final class TierTransitionManager {
         }
     }
 
-    // ---- Warm → Cold ----
-
-    /**
-     * Compress warm section data for cold storage.
-     * Reads the raw bytes from the off-heap buffer and compresses via CAC.
-     */
     public TierBinding.Cold demoteWarmToCold(TierBinding.Warm warm) {
         try {
             ByteBuffer seg = warm.segment();
@@ -146,11 +120,6 @@ public final class TierTransitionManager {
         }
     }
 
-    // ---- Cold → Warm ----
-
-    /**
-     * Decompress cold section data back to a warm off-heap buffer.
-     */
     public TierBinding.Warm promoteColdToWarm(TierBinding.Cold cold) {
         try {
             CompressionCodec codec = ContentAdaptiveCompressor.codecForTag(cold.compressionTag());
@@ -175,8 +144,6 @@ public final class TierTransitionManager {
             return null;
         }
     }
-
-    // ---- Internals ----
 
     private static Map<BlockState, Integer> buildPalette(LevelChunkSection section) {
         Map<BlockState, Integer> palette = new LinkedHashMap<>();

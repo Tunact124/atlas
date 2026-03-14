@@ -17,7 +17,7 @@ class BatchBiomeResolverTest {
     @Test
     void resolveReturnsCorrectArraySize() {
         int[] biomes = resolver.resolveChunkBiomes(0, 0);
-        assertEquals(1536, biomes.length); // 4 × 4 × 96
+        assertEquals(1536, biomes.length);  
     }
 
     @Test
@@ -32,7 +32,6 @@ class BatchBiomeResolverTest {
         int[] a = resolver.resolveChunkBiomes(0, 0);
         int[] b = resolver.resolveChunkBiomes(100, 100);
 
-        // At least some biome IDs should differ for distant chunks
         boolean anyDifference = false;
         for (int i = 0; i < a.length; i++) {
             if (a[i] != b[i]) {
@@ -55,7 +54,7 @@ class BatchBiomeResolverTest {
     @Test
     void coherenceRateIsPositive() {
         resolver.resolveChunkBiomes(0, 0);
-        // Adjacent cells usually share biomes → coherence rate > 0
+         
         assertTrue(resolver.coherenceRate() >= 0.0,
                 "Coherence rate should be non-negative");
     }

@@ -7,11 +7,6 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.IntBuffer;
 
-/**
- * Pre-compiles block state ID arrays into off-heap buffers for template matching.
- *
- * Uses ByteBuffer (stable Java 21 API) — no --enable-preview required.
- */
 public final class TemplatePrecompiler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/TemplatePrecompiler");

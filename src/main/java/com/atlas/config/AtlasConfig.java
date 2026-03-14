@@ -2,10 +2,6 @@ package com.atlas.config;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * The central configuration registry for ATLAS.
- * Fields are explicitly annotated to dictate their reloadability safely via the FileWatcher.
- */
 public final class AtlasConfig {
 
     private static final AtomicReference<AtlasConfig> INSTANCE = new AtomicReference<>(new AtlasConfig());
@@ -25,14 +21,13 @@ public final class AtlasConfig {
     }
 
     public static boolean isEnabled() {
-        return true;
+        return get().enabled && ModuleLayer.boot().findModule("jdk.incubator.vector").isPresent();
     }
 
     public static void swap(final AtlasConfig newConfig) {
         INSTANCE.set(newConfig);
     }
 
-    // --- Control Plane & PID ---
     @ReloadCategory(ReloadCategory.Type.HOT)
     public double pidGainP = 0.5;
     @ReloadCategory(ReloadCategory.Type.HOT)
@@ -40,7 +35,6 @@ public final class AtlasConfig {
     @ReloadCategory(ReloadCategory.Type.HOT)
     public double pidGainD = 0.1;
     
-    // Legacy aliases for PID
     public double pidKp = 0.5;
     public double pidKi = 0.05;
     public double pidKd = 0.1;
@@ -49,13 +43,11 @@ public final class AtlasConfig {
     public double msptPauseNormal = 50.0;
     public int policyIntervalTicks = 20;
 
-    // --- Memory & Safety ---
     public int offHeapBudgetMb = 2048;
     public double emergencyHeapThreshold = 0.95;
     public double memoryPressureCriticalThreshold = 0.90;
     public double memoryPressureHighThreshold = 0.80;
     
-    // --- Prediction & Locality ---
     @ReloadCategory(ReloadCategory.Type.WARM)
     public int maxLocalQueueDepth = 64;
 
@@ -66,7 +58,6 @@ public final class AtlasConfig {
     public int warmRadius = 4;
     public int predictionPreloadRadius = 2;
 
-    // --- IO & Architecture ---
     @ReloadCategory(ReloadCategory.Type.COLD)
     public boolean useAarfFormat = true;
     
@@ -82,7 +73,6 @@ public final class AtlasConfig {
     public String asyncBackend = "VULKAN";
     public int ioThreads = 4;
 
-    // --- Generation & Rendering ---
     public boolean vaporEnabled = true;
     public boolean enableBackgroundGeneration = true;
     public int backgroundGenTpsThreshold = 18;
@@ -95,7 +85,6 @@ public final class AtlasConfig {
 
     private AtlasConfig() {}
     
-    // For parsing
     public AtlasConfig(double p, double i, double d, int qDepth, boolean pred, boolean aarf, boolean numa, boolean netComp) {
         this.pidGainP = p; this.pidGainI = i; this.pidGainD = d;
         this.maxLocalQueueDepth = qDepth;

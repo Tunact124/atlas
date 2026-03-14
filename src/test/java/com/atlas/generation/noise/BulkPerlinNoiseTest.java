@@ -27,7 +27,7 @@ class BulkPerlinNoiseTest {
         noise.sampleBulk(output, x, y, z, count);
 
         for (int i = 0; i < count; i++) {
-            // Perlin noise output should be in [-1, 1] range
+             
             assertTrue(output[i] >= -NOISE_TOLERANCE && output[i] <= NOISE_TOLERANCE,
                     "Noise value " + output[i] + " at index " + i + " out of range");
         }
@@ -74,7 +74,6 @@ class BulkPerlinNoiseTest {
         noise.sampleBulk(singleOctave, x, y, z, count);
         noise.sampleOctavesFused(multiOctave, x, y, z, count, 4, 2.0, 0.5);
 
-        // Multi-octave should differ from single-octave due to higher frequencies
         boolean anyDifference = false;
         for (int i = 0; i < count; i++) {
             if (Math.abs(singleOctave[i] - multiOctave[i]) > 0.001) {
@@ -126,6 +125,6 @@ class BulkPerlinNoiseTest {
         assertEquals(50, noise.totalSamples());
 
         noise.sampleOctavesFused(out, coords, coords, coords, 50, 4, 2.0, 0.5);
-        assertEquals(50 + 200, noise.totalSamples()); // 50 single + 50*4 octaves
+        assertEquals(50 + 200, noise.totalSamples());  
     }
 }

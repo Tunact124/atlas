@@ -6,9 +6,6 @@ import jdk.jfr.Event;
 import jdk.jfr.Label;
 import jdk.jfr.StackTrace;
 
-/**
- * JFR Event emitted when a potential Vanilla memory leak is detected by the LeakDetector.
- */
 @Label("Atlas Memory Growth Detected")
 @Description("Diagnostic event indicating sustained abnormal memory growth typical of known vanilla leaks.")
 @Category({"Atlas", "Diagnostics", "Memory"})

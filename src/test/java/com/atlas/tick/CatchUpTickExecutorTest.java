@@ -48,7 +48,6 @@ class CatchUpTickExecutorTest {
             realTicks++;
         }
 
-        // Should complete within 5 real ticks (100 ticks / 20 per spread)
         assertTrue(realTicks <= 5, "Should complete in at most 5 real ticks, took " + realTicks);
         assertEquals(100, totalTicks.get(), "Should execute exactly 100 catch-up ticks");
     }
@@ -73,7 +72,6 @@ class CatchUpTickExecutorTest {
             executor.tick((chunkKey, tickCount) -> totalTicks.addAndGet(tickCount));
         }
 
-        // REDUCED → FULL should be fewer ticks than NONE → FULL
         assertTrue(totalTicks.get() <= 20,
                 "REDUCED→FULL catch-up should be ≤20, got " + totalTicks.get());
         assertTrue(totalTicks.get() > 0, "Should have some catch-up ticks");

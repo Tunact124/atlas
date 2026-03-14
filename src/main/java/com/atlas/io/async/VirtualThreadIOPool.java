@@ -8,20 +8,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Virtual thread-backed I/O pool for chunk read/write operations.
- *
- * Virtual threads are ideal for I/O-bound work because they:
- * - Do not pin OS threads during blocking I/O
- * - Have near-zero creation overhead
- * - Scale to hundreds of thousands of concurrent operations
- *
- * Uses ReentrantLock (not synchronized) throughout to prevent
- * virtual thread pinning — critical for maintaining high throughput.
- *
- * Expected improvement: 30-40% I/O throughput vs platform thread pool
- * when many concurrent chunk loads/saves are in flight.
- */
 public final class VirtualThreadIOPool {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/VirtualIO");
@@ -41,9 +27,6 @@ public final class VirtualThreadIOPool {
         this("atlas-io");
     }
 
-    /**
-     * Submit a read operation as a virtual thread task.
-     */
     public <T> CompletableFuture<T> submitRead(java.util.concurrent.Callable<T> task) {
         if (shutdown) {
             return CompletableFuture.failedFuture(new IllegalStateException("Pool is shut down"));
@@ -63,9 +46,6 @@ public final class VirtualThreadIOPool {
         }, executor);
     }
 
-    /**
-     * Submit a write operation as a virtual thread task.
-     */
     public CompletableFuture<Void> submitWrite(Runnable task) {
         if (shutdown) {
             return CompletableFuture.failedFuture(new IllegalStateException("Pool is shut down"));
@@ -84,9 +64,6 @@ public final class VirtualThreadIOPool {
         }, executor);
     }
 
-    /**
-     * Graceful shutdown — waits for in-flight tasks to complete.
-     */
     public void shutdown() {
         shutdown = true;
         LOGGER.info("Shutting down virtual I/O pool ({} submitted, {} completed, {} failed)",
@@ -94,15 +71,10 @@ public final class VirtualThreadIOPool {
         executor.shutdown();
     }
 
-    /**
-     * Immediate shutdown — cancels in-flight tasks.
-     */
     public void shutdownNow() {
         shutdown = true;
         executor.shutdownNow();
     }
-
-    // ---- Metrics ----
 
     public long submittedTasks() { return submittedTasks.get(); }
     public long completedTasks() { return completedTasks.get(); }

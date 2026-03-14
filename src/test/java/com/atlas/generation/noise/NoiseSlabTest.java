@@ -24,7 +24,6 @@ class NoiseSlabTest {
 
         slab.bakeFromArrays(data);
 
-        // Verify first and last
         assertEquals(0.0, slab.sample(0, 0, 0));
         assertEquals(63 * 1.5, slab.sample(3, 3, 3));
     }

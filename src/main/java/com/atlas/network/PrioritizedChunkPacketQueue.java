@@ -8,10 +8,6 @@ import java.util.Comparator;
 import java.util.PriorityQueue;
 import java.util.function.Consumer;
 
-/**
- * Buffers outgoing chunk packets, sorting them by distance from the player to prevent 
- * network starvation and prioritize chunks within the immediate visual perimeter.
- */
 public final class PrioritizedChunkPacketQueue {
 
     private static final int MAX_PACKETS_PER_TICK = 10;
@@ -22,7 +18,7 @@ public final class PrioritizedChunkPacketQueue {
     private int tickCounter = 0;
 
     public PrioritizedChunkPacketQueue() {
-        // Smallest distance first. If equal, smallest ageTick (older) first.
+         
         this.queue = new PriorityQueue<>(Comparator
                 .comparingDouble(QueuedPacket::distanceSq)
                 .thenComparingInt(QueuedPacket::ageTick));
@@ -40,9 +36,6 @@ public final class PrioritizedChunkPacketQueue {
         this.queue.add(new QueuedPacket(packet, distSq, this.tickCounter));
     }
 
-    /**
-     * Called at the end of the server tick to flush budget-bound packets to Netty.
-     */
     public void flush(final Consumer<Packet<ClientGamePacketListener>> networkDispatcher) {
         this.tickCounter++;
         
@@ -52,7 +45,7 @@ public final class PrioritizedChunkPacketQueue {
             final boolean isStarving = (this.tickCounter - peek.ageTick()) > MAX_AGE_TICKS;
             
             if (sent >= MAX_PACKETS_PER_TICK && !isStarving) {
-                break; // Budget exhausted and no starving packets
+                break;  
             }
             
             final QueuedPacket toSend = this.queue.poll();

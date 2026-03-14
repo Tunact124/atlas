@@ -3,10 +3,6 @@ package com.atlas.core;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Centralized failure boundary for the Ingenium ecosystem.
- * Escapes mixin and subsystem exceptions to avoid server crashes.
- */
 public final class IngeniumSafetySystem {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Ingenium/Safety");

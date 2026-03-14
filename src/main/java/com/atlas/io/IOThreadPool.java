@@ -7,13 +7,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Dedicated I/O thread pool, separate from the generation pool.
- * Deliberately small: disk I/O benefits from limited concurrency
- * to avoid thrashing, especially on spinning disks.
- *
- * Pool size = max(1, min(4, availableProcessors / 4))
- */
 public final class IOThreadPool {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/IO");
@@ -54,12 +47,11 @@ public final class IOThreadPool {
         return threadCount;
     }
 
-    /** Blocks until all pending I/O completes or timeout expires. */
     public void shutdown() {
         LOGGER.info("Shutting down I/O thread pool...");
         executor.shutdown();
         try {
-            // I/O shutdown gets more time — must flush all pending writes
+             
             if (!executor.awaitTermination(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
                 LOGGER.warn("I/O pool did not terminate in {}s — forcing shutdown. DATA MAY BE LOST.",
                         SHUTDOWN_TIMEOUT_SECONDS);

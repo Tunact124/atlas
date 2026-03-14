@@ -18,7 +18,7 @@ class MidTickExecutorTest {
         }
 
         MidTickExecutor executor = new MidTickExecutor(queue);
-        // 100ms budget — plenty for 10 trivial tasks
+         
         int executed = executor.execute(100_000_000L);
 
         assertEquals(10, executed);
@@ -35,7 +35,7 @@ class MidTickExecutorTest {
         int executed = executor.execute(100_000_000L);
 
         assertEquals(1, executed);
-        assertEquals(1, executor.getLastTasksExecuted()); // verify via getter
+        assertEquals(1, executor.getLastTasksExecuted());  
     }
 
     @Test
@@ -44,7 +44,7 @@ class MidTickExecutorTest {
         queue.add(() -> {});
 
         MidTickExecutor executor = new MidTickExecutor(queue);
-        // Budget below minimum threshold (50µs)
+         
         int executed = executor.execute(1_000L);
 
         assertEquals(0, executed);
@@ -59,10 +59,9 @@ class MidTickExecutorTest {
         queue.add(counter::incrementAndGet);
 
         MidTickExecutor executor = new MidTickExecutor(queue);
-        // 5 second budget (5_000_000_000L) to ensure logging the exception doesn't consume it
+         
         int executed = executor.execute(5_000_000_000L);
 
-        // Both tasks should be attempted — failure doesn't stop the executor
         assertEquals(2, executed);
         assertEquals(1, counter.get());
     }

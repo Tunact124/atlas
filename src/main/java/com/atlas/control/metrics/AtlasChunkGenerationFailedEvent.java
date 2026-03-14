@@ -6,10 +6,6 @@ import jdk.jfr.Event;
 import jdk.jfr.Label;
 import jdk.jfr.StackTrace;
 
-/**
- * Emitted when Atlas chunk generation is explicitly failed by the sandbox timeout
- * or internal state machine unrecoverable error.
- */
 @Label("Atlas Chunk Generation Failed")
 @Description("Diagnostic event indicating a chunk failed to generate completely")
 @Category({"Atlas", "Scheduler", "Diagnostics"})

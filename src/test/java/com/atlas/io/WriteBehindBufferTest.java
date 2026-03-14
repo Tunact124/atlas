@@ -22,7 +22,6 @@ class WriteBehindBufferTest {
             flushedWrites.addAll(writes);
         });
 
-        // Add writes
         buffer.enqueue(new ChunkPos(0, 0), new byte[] { 1, 2, 3 });
         buffer.enqueue(new ChunkPos(0, 1), new byte[] { 4, 5, 6 });
 
@@ -31,7 +30,7 @@ class WriteBehindBufferTest {
         buffer.flushAll();
 
         assertEquals(0, buffer.getPendingCount());
-        assertEquals(1, flushCount.get()); // Both chunks belong to region (0,0)
+        assertEquals(1, flushCount.get());  
         assertEquals(2, flushedWrites.size());
     }
 }

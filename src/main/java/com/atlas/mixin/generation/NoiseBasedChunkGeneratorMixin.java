@@ -14,7 +14,6 @@ import com.atlas.core.IngeniumSafetySystem;
 @Mixin(NoiseBasedChunkGenerator.class)
 public abstract class NoiseBasedChunkGeneratorMixin {
 
-    // Bypasses the standard setBlockState abstractions during noise generation.
     @WrapOperation(method = "fillFromNoise", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunkSection;setBlockState(IIILnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;"), require = 0)
     private BlockState ingenium_directPaletteInjection(
             LevelChunkSection section,

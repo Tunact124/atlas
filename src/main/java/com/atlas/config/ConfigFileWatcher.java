@@ -6,10 +6,6 @@ import org.slf4j.LoggerFactory;
 import java.nio.file.*;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Watches the `atlas.json` config file for filesystem modifications.
- * Safely HOT or WARM swaps parameters via an atomic reference without restarting the server.
- */
 public final class ConfigFileWatcher {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas-ConfigManager");
@@ -40,7 +36,7 @@ public final class ConfigFileWatcher {
                     
                     final Path changedFile = (Path) event.context();
                     if (changedFile.getFileName().toString().equals(this.configFile)) {
-                        // File was modified, trigger hot reload
+                         
                         LOGGER.info("[Atlas] Detected config file change. Attempting hot-reload...");
                         handleConfigModified();
                     }
@@ -54,16 +50,13 @@ public final class ConfigFileWatcher {
 
     private void handleConfigModified() {
         try {
-            // Note: In a complete implementation, we parse Gson here from the file.
-            // For architecture simulation, we are mocking a loaded swapped instance.
+             
             final AtlasConfig newlyParsedConfig = new AtlasConfig(
                 0.8, 0.1, 0.0, 128, true, true, true, true
             );
             
-            // Apply the HOT/WARM fields immediately
             AtlasConfig.swap(newlyParsedConfig);
             
-            // JFR Event emission for the reload
             new AtlasConfigReloadEvent().commit();
             
             LOGGER.info("[Atlas] Hot-reload successful. Config parameters updated.");

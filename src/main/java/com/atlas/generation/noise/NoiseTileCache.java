@@ -8,23 +8,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Hierarchical noise tiling system — the "Computational Shield."
- *
- * Pre-computes noise in aligned 4×4 chunk tiles (64×64 blocks). Chunks read
- * from tile cache instead of recomputing overlapping samples.
- *
- * Uses CompletableFuture inside ConcurrentHashMap to prevent thundering herd:
- * if 4 threads request the same missing tile, only one computes it.
- *
- * Expected cache hit rate: ~93% after initial generation wave.
- * Expected improvement: 40-60% faster noise phase.
- */
 public final class NoiseTileCache {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/NoiseTile");
 
-    /** Default maximum tiles in cache */
     private static final int DEFAULT_MAX_TILES = 64;
 
     private final ConcurrentHashMap<Long, CompletableFuture<NoiseTile>> tileCache;
@@ -43,13 +30,6 @@ public final class NoiseTileCache {
         this(DEFAULT_MAX_TILES);
     }
 
-    /**
-     * Get or compute a noise tile. Thread-safe, deduplicates concurrent requests.
-     *
-     * @param tileX tile X coordinate (world block X >> 6)
-     * @param tileZ tile Z coordinate (world block Z >> 6)
-     * @return the noise tile (possibly computed on this call)
-     */
     public NoiseTile getOrCompute(int tileX, int tileZ) {
         long key = tileKey(tileX, tileZ);
 
@@ -58,7 +38,6 @@ public final class NoiseTileCache {
             return CompletableFuture.supplyAsync(() -> computeTile(tileX, tileZ));
         });
 
-        // If we didn't create the future, it's a cache hit
         if (future.isDone()) {
             cacheHits.incrementAndGet();
         }
@@ -68,28 +47,18 @@ public final class NoiseTileCache {
         } catch (Throwable t) {
             LOGGER.error("Failed to compute noise tile ({}, {})", tileX, tileZ, t);
             tileCache.remove(key);
-            // Return empty tile as fallback
+             
             return createEmptyTile(tileX, tileZ);
         }
     }
 
-    /**
-     * Get the noise tile for a specific chunk position.
-     *
-     * @param chunkX chunk X coordinate
-     * @param chunkZ chunk Z coordinate
-     * @return the noise tile containing this chunk
-     */
     public NoiseTile getForChunk(int chunkX, int chunkZ) {
-        // Each tile covers 4×4 chunks (64 blocks = 4 × 16)
+         
         int tileX = Math.floorDiv(chunkX, 4);
         int tileZ = Math.floorDiv(chunkZ, 4);
         return getOrCompute(tileX, tileZ);
     }
 
-    /**
-     * Evict tiles far from any active player position.
-     */
     public void evictDistant(int centerTileX, int centerTileZ, int radiusTiles) {
         int evicted = 0;
         var iterator = tileCache.entrySet().iterator();
@@ -110,9 +79,6 @@ public final class NoiseTileCache {
         }
     }
 
-    /**
-     * Evict oldest tiles when cache exceeds max size.
-     */
     public void trimToSize() {
         if (tileCache.size() <= maxTiles) return;
 
@@ -133,8 +99,6 @@ public final class NoiseTileCache {
         }
     }
 
-    // ---- Tile computation ----
-
     private NoiseTile computeTile(int tileX, int tileZ) {
         long startNanos = System.nanoTime();
 
@@ -143,18 +107,15 @@ public final class NoiseTileCache {
         int heightSamples = NoiseTile.HEIGHT_SAMPLES;
         int vol3D = fullSize * heightSamples * fullSize;
 
-        // World-space origin of this tile (including margin)
         int worldX = tileX * NoiseTile.TILE_SIZE - NoiseTile.MARGIN;
         int worldZ = tileZ * NoiseTile.TILE_SIZE - NoiseTile.MARGIN;
 
-        // Compute 2D noise fields using SIMD batches
         float[] tempField = computeField2D(worldX, worldZ, fullSize, 0.005f, 42);
         float[] humidField = computeField2D(worldX, worldZ, fullSize, 0.005f, 137);
         float[] erosionField = computeField2D(worldX, worldZ, fullSize, 0.01f, 271);
         float[] contField = computeField2D(worldX, worldZ, fullSize, 0.003f, 389);
         float[] pvField = computeField2D(worldX, worldZ, fullSize, 0.008f, 503);
 
-        // Compute 3D density field
         float[] densityField = computeField3D(worldX, worldZ, fullSize, heightSamples, 0.02f, 619);
 
         long elapsed = System.nanoTime() - startNanos;
@@ -175,7 +136,7 @@ public final class NoiseTileCache {
         for (int z = 0; z < size; z++) {
             for (int x = 0; x < size; x++) {
                 xBatch[idx] = (worldX + x) * scale;
-                yBatch[idx] = seed; // 2D noise uses fixed Y
+                yBatch[idx] = seed;  
                 zBatch[idx] = (worldZ + z) * scale;
                 idx++;
             }
@@ -196,7 +157,7 @@ public final class NoiseTileCache {
             for (int z = 0; z < size; z++) {
                 for (int x = 0; x < size; x++) {
                     xBatch[idx] = (worldX + x) * scale;
-                    yBatch[idx] = (y * 4 - 64) * scale; // World Y: -64 to 320
+                    yBatch[idx] = (y * 4 - 64) * scale;  
                     zBatch[idx] = (worldZ + z) * scale;
                     idx++;
                 }
@@ -214,8 +175,6 @@ public final class NoiseTileCache {
                 new float[area2D], new float[area2D], new float[vol3D]);
     }
 
-    // ---- Metrics ----
-
     public long cacheHits() { return cacheHits.get(); }
     public long cacheMisses() { return cacheMisses.get(); }
     public int cacheSize() { return tileCache.size(); }
@@ -230,8 +189,6 @@ public final class NoiseTileCache {
         cacheHits.set(0);
         cacheMisses.set(0);
     }
-
-    // ---- Key encoding ----
 
     private static long tileKey(int tileX, int tileZ) {
         return ((long) tileX << 32) | (tileZ & 0xFFFFFFFFL);

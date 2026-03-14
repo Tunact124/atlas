@@ -32,7 +32,6 @@ public final class AtlasThreadPoolManager {
 
         this.generationPoolRef = new AtomicReference<>(createNewGenerationPool(baseGenerationThreadCount));
 
-        // Java 21 Virtual Threads for I/O
         this.ioPool = Executors.newVirtualThreadPerTaskExecutor();
 
         this.promotionDemotionPool = Executors.newFixedThreadPool(2, buildDaemonFactory("Atlas-Tier"));
@@ -40,7 +39,6 @@ public final class AtlasThreadPoolManager {
         int urgentThreads = Math.max(1, Math.min(2, cores / 4));
         this.urgentPool = Executors.newFixedThreadPool(urgentThreads, buildDaemonFactory("Atlas-Urgent"));
 
-        // Dedicated fixed thread pool for lighting
         int lightingThreads = 2; 
         this.lightingPool = Executors.newFixedThreadPool(lightingThreads, buildDaemonFactory("Atlas-Light"));
 
@@ -53,7 +51,7 @@ public final class AtlasThreadPoolManager {
                 parallelism,
                 buildFactory("Atlas-Gen"),
                 (t, e) -> LOGGER.error("Uncaught in generation thread {}: {}", t.getName(), e.getMessage(), e),
-                true // asyncMode=true guarantees FIFO scheduling
+                true  
         );
     }
 
@@ -102,7 +100,7 @@ public final class AtlasThreadPoolManager {
             this.currentGenerationThreadTarget = newTarget;
             ForkJoinPool newPool = createNewGenerationPool(newTarget);
             ForkJoinPool oldPool = generationPoolRef.getAndSet(newPool);
-            // Drain old pool gracefully. It won't accept new tasks due to atomic reference swap
+             
             oldPool.shutdown(); 
             LOGGER.info("Resized generation pool to {} threads via active pool swapping", newTarget);
         }

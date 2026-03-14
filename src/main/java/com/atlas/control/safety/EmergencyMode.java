@@ -6,14 +6,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Central coordinator for catastrophic load failures.
- * Disables Atlas optimizations entirely if multiple core subsystems crash.
- */
 public final class EmergencyMode {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas-Emergency");
-    private static final int SYSTEMIC_FAILURE_THRESHOLD = 2; // Open circuits needed to trigger Emergency
+    private static final int SYSTEMIC_FAILURE_THRESHOLD = 2;  
 
     private static final Set<String> failedSubsystems = ConcurrentHashMap.newKeySet();
     private static final AtomicBoolean emergencyModeActive = new AtomicBoolean(false);
@@ -34,7 +30,7 @@ public final class EmergencyMode {
             LOGGER.error("[ATLAS] CRITICAL SYSTEMIC FAILURE DETECTED.");
             LOGGER.error("[ATLAS] Emergency Mode ACTIVATED. All optimizations disabled.");
             LOGGER.error("[ATLAS] Falling back to Vanilla chunk loading and vanilla pipelines.");
-            // Fabric mixins dynamically check `EmergencyMode.isActive()` and abort custom logic.
+             
         }
     }
 

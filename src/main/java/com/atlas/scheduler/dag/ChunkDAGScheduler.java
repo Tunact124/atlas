@@ -10,12 +10,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 
-/**
- * DAG-based chunk generation scheduler.
- *
- * Each (chunkPos, targetStatus) combination is a node in a directed acyclic graph.
- * Edges represent spatial and sequential dependencies.
- */
 public final class ChunkDAGScheduler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/DAGScheduler");
@@ -82,7 +76,6 @@ public final class ChunkDAGScheduler {
             }
         };
 
-        // If no pending dependencies, and task was just set, enqueue it
         if (node.pendingDependencies.get() == 0) {
             enqueueReady(node);
         }
@@ -144,7 +137,7 @@ public final class ChunkDAGScheduler {
             onNodeCompleted(node);
             return;
         }
-        // Submits dependents to the pool rather than executing them inline (Fix #3)
+         
         workerPool.execute(() -> executeNode(node));
     }
 
@@ -172,11 +165,10 @@ public final class ChunkDAGScheduler {
                 dependent.future.completeExceptionally(new IllegalStateException("Dependency failed"));
                 onNodeCompleted(dependent);
             } else if (dependent.onDependencySatisfied() && dependent.task != null) {
-                enqueueReady(dependent); // Inline pool submission
+                enqueueReady(dependent);  
             }
         }
 
-        // Node recycling (Fix #4)
         nodeMap.remove(nodeKey(node.chunkPos, node.targetStatus));
     }
 

@@ -12,20 +12,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
-/**
- * Batches chunk writes by region file coordinates. Instead of writing each
- * chunk individually (excessive seeking), chunks are grouped by their parent
- * region and flushed as a batch.
- *
- * Flush triggers:
- * - Batch reaches the batch size threshold (32 default, 128 in batch mode)
- * - Oldest unflushed chunk exceeds the age threshold (5s default, 30s in batch
- * mode)
- * - Server shutdown (immediate flush)
- *
- * Backpressure: if total pending writes exceed writeQueueLimit, the scheduler
- * is signaled to throttle generation.
- */
 public final class WriteBehindBuffer {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/WriteBuffer");
@@ -35,9 +21,6 @@ public final class WriteBehindBuffer {
     private static final long DEFAULT_MAX_AGE_MS = 5_000L;
     private static final long BATCH_MODE_MAX_AGE_MS = 30_000L;
 
-    /**
-     * Pending writes grouped by region coordinate. Key = regionX << 32 | regionZ.
-     */
     private final ConcurrentHashMap<Long, RegionBatch> batches = new ConcurrentHashMap<>();
     private final AtomicInteger totalPendingWrites = new AtomicInteger(0);
 
@@ -65,7 +48,6 @@ public final class WriteBehindBuffer {
         this.maxAgeMs = DEFAULT_MAX_AGE_MS;
     }
 
-    /** Enqueue a chunk write. Returns false if at capacity (backpressure). */
     public boolean enqueue(ChunkPos pos, byte[] serializedData) {
         if (totalPendingWrites.get() >= writeQueueLimit) {
             notifyBackpressure(true);
@@ -79,7 +61,6 @@ public final class WriteBehindBuffer {
         batch.add(write);
         totalPendingWrites.incrementAndGet();
 
-        // Check if this batch should flush immediately
         if (batch.size() >= batchSizeThreshold) {
             flushBatch(regionKey);
         }
@@ -87,7 +68,6 @@ public final class WriteBehindBuffer {
         return true;
     }
 
-    /** Called periodically (once per tick) to flush stale batches. */
     public void tick() {
         long now = System.currentTimeMillis();
         long threshold = maxAgeMs;
@@ -98,13 +78,11 @@ public final class WriteBehindBuffer {
             }
         });
 
-        // Release backpressure if we're under the limit
         if (totalPendingWrites.get() < writeQueueLimit) {
             notifyBackpressure(false);
         }
     }
 
-    /** Flush all pending writes. Called during server shutdown. */
     public void flushAll() {
         LOGGER.info("Flushing all pending writes: {} chunks across {} regions",
                 totalPendingWrites.get(), batches.size());
@@ -144,7 +122,7 @@ public final class WriteBehindBuffer {
 
     public IOStatus getStatus() {
         int pending = totalPendingWrites.get();
-        // Rough estimate: ~2ms per chunk write on spinning disk
+         
         long estimatedMs = pending * 2L;
         return new IOStatus(pending, estimatedMs);
     }
@@ -159,14 +137,11 @@ public final class WriteBehindBuffer {
             cb.onBackpressure(shouldThrottle);
     }
 
-    /** Region key: upper 32 bits = regionX, lower 32 bits = regionZ */
     private static long toRegionKey(ChunkPos pos) {
         int regionX = pos.getRegionX();
         int regionZ = pos.getRegionZ();
         return ((long) regionX << 32) | (regionZ & 0xFFFFFFFFL);
     }
-
-    // --- Inner types ---
 
     public record PendingChunkWrite(ChunkPos pos, byte[] data, long enqueuedMs) {
     }

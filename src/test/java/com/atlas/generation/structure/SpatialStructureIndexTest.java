@@ -26,7 +26,6 @@ class SpatialStructureIndexTest {
         var placement = SpatialStructureIndex.StructurePlacement.of(10, 10, typeOrd);
         assertTrue(index.tryPlace(typeOrd, 10, 10, spacing, placement));
 
-        // Same zone → should be rejected (lock-free)
         assertFalse(index.canPlace(typeOrd, 10, 10, spacing));
     }
 
@@ -37,7 +36,7 @@ class SpatialStructureIndexTest {
         var p2 = SpatialStructureIndex.StructurePlacement.of(0, 0, 1);
 
         assertTrue(index.tryPlace(0, 0, 0, spacing, p1));
-        // Different type → should be independent
+         
         assertTrue(index.canPlace(1, 0, 0, spacing));
         assertTrue(index.tryPlace(1, 0, 0, spacing, p2));
     }
@@ -49,7 +48,6 @@ class SpatialStructureIndexTest {
         var placement = SpatialStructureIndex.StructurePlacement.of(0, 0, typeOrd);
         assertTrue(index.tryPlace(typeOrd, 0, 0, spacing, placement));
 
-        // Adjacent zone should be blocked by separation check
         assertFalse(index.canPlace(typeOrd, spacing, 0, spacing));
     }
 
@@ -60,7 +58,6 @@ class SpatialStructureIndexTest {
         var placement = SpatialStructureIndex.StructurePlacement.of(0, 0, typeOrd);
         assertTrue(index.tryPlace(typeOrd, 0, 0, spacing, placement));
 
-        // Far enough away → should be allowed
         assertTrue(index.canPlace(typeOrd, spacing * 3, spacing * 3, spacing));
     }
 
@@ -72,7 +69,7 @@ class SpatialStructureIndexTest {
         var p2 = SpatialStructureIndex.StructurePlacement.of(5, 5, typeOrd);
 
         assertTrue(index.tryPlace(typeOrd, 5, 5, spacing, p1));
-        assertFalse(index.tryPlace(typeOrd, 5, 5, spacing, p2)); // CAS collision
+        assertFalse(index.tryPlace(typeOrd, 5, 5, spacing, p2));  
     }
 
     @Test
@@ -117,8 +114,8 @@ class SpatialStructureIndexTest {
         int spacing = 32;
         var placement = SpatialStructureIndex.StructurePlacement.of(0, 0, 0);
         index.tryPlace(0, 0, 0, spacing, placement);
-        index.canPlace(0, 0, 0, spacing); // should be lock-free rejection
-        index.tryPlace(0, 0, 0, spacing, placement); // CAS collision
+        index.canPlace(0, 0, 0, spacing);  
+        index.tryPlace(0, 0, 0, spacing, placement);  
 
         assertEquals(1, index.casInsertions());
         assertTrue(index.lockFreeRejections() > 0);

@@ -19,11 +19,10 @@ class BatchedRegionWriterTest {
         BatchedRegionWriter writer = new BatchedRegionWriter(
                 (key, writes) -> flushed.addAll(writes));
 
-        // Chunks (0,0) and (1,0) are in region (0,0)
         writer.submit(0, 0, new byte[]{1});
         writer.submit(1, 0, new byte[]{2});
 
-        assertEquals(0, flushed.size()); // not flushed yet
+        assertEquals(0, flushed.size());  
 
         writer.flushAll();
 
@@ -36,13 +35,13 @@ class BatchedRegionWriterTest {
     void autoFlushWhenThresholdReached() {
         List<BatchedRegionWriter.PendingWrite> flushed = new ArrayList<>();
         BatchedRegionWriter writer = new BatchedRegionWriter(
-                (key, writes) -> flushed.addAll(writes), 3); // threshold = 3
+                (key, writes) -> flushed.addAll(writes), 3);  
 
         writer.submit(0, 0, new byte[]{1});
         writer.submit(1, 0, new byte[]{2});
         assertEquals(0, flushed.size());
 
-        writer.submit(2, 0, new byte[]{3}); // triggers auto-flush
+        writer.submit(2, 0, new byte[]{3});  
         assertEquals(3, flushed.size());
     }
 
@@ -52,10 +51,9 @@ class BatchedRegionWriterTest {
         BatchedRegionWriter writer = new BatchedRegionWriter(
                 (key, writes) -> flushed.addAll(writes));
 
-        // Submit out of order within the same region
-        writer.submit(5, 3, new byte[]{3}); // linear: 5 + 3*32 = 101
-        writer.submit(0, 0, new byte[]{1}); // linear: 0
-        writer.submit(2, 1, new byte[]{2}); // linear: 2 + 1*32 = 34
+        writer.submit(5, 3, new byte[]{3});  
+        writer.submit(0, 0, new byte[]{1});  
+        writer.submit(2, 1, new byte[]{2});  
 
         writer.flushAll();
 
@@ -70,9 +68,8 @@ class BatchedRegionWriterTest {
         BatchedRegionWriter writer = new BatchedRegionWriter(
                 (key, writes) -> flushedRegions.add(key));
 
-        // Region (0,0): chunk (0,0)
         writer.submit(0, 0, new byte[]{1});
-        // Region (1,0): chunk (32,0)
+         
         writer.submit(32, 0, new byte[]{2});
 
         writer.flushAll();
@@ -89,10 +86,9 @@ class BatchedRegionWriterTest {
 
         writer.submit(0, 0, new byte[]{1});
 
-        // Wait a bit to make the write "stale"
         Thread.sleep(50);
 
-        int count = writer.flushStale(10_000_000L); // 10ms threshold
+        int count = writer.flushStale(10_000_000L);  
         assertTrue(count > 0);
         assertEquals(1, flushed.size());
     }
@@ -113,7 +109,7 @@ class BatchedRegionWriterTest {
             pool.execute(() -> {
                 try {
                     for (int i = 0; i < writesPerThread; i++) {
-                        // All in region (0,0) since chunks 0-799 are in region 0
+                         
                         writer.submit(startChunk + i, 0, new byte[]{(byte) i});
                     }
                 } finally {
@@ -137,7 +133,7 @@ class BatchedRegionWriterTest {
         assertEquals(0, writer.pendingRegionCount());
 
         writer.submit(0, 0, new byte[]{1});
-        writer.submit(32, 0, new byte[]{2}); // different region
+        writer.submit(32, 0, new byte[]{2});  
 
         assertEquals(2, writer.pendingRegionCount());
 

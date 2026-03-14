@@ -6,27 +6,20 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
-/**
- * Admin root command `/atlas`. Exposes diagnostics, tuning parameters, and JFR metrics to ops.
- */
 public final class AtlasDiagnosticsCommand {
 
     private AtlasDiagnosticsCommand() {}
 
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("atlas")
-            .requires(source -> source.hasPermission(3)) // OP level 3 / admin map manipulation
+            .requires(source -> source.hasPermission(3))  
             
-            // Subcommand: status
             .then(Commands.literal("status").executes(AtlasDiagnosticsCommand::executeStatus))
             
-            // Subcommand: hocs
             .then(Commands.literal("hocs").executes(AtlasDiagnosticsCommand::executeHocs))
             
-            // Subcommand: pid
             .then(Commands.literal("pid").executes(AtlasDiagnosticsCommand::executePid))
             
-            // Subcommand: leaks
             .then(Commands.literal("leaks").executes(AtlasDiagnosticsCommand::executeLeaks))
         );
     }

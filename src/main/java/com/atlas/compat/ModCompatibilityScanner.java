@@ -11,16 +11,11 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Detects known conflicting or overlapping mods (Starlight, C2ME, Lithium) 
- * and automatically degrades or configures ATLAS subsystems to prevent crashes.
- */
 public final class ModCompatibilityScanner {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas-Compat");
     private static final List<String> warnings = new ArrayList<>();
     
-    // Subsystem toggles managed by compat
     public static boolean enableAtlasLighting = true;
     public static boolean enableAtlasScheduler = true;
 
@@ -29,14 +24,12 @@ public final class ModCompatibilityScanner {
     public static void scanAndApply() {
         final FabricLoader fl = FabricLoader.getInstance();
         
-        // 1. Lighting Engine Overlaps
         if (fl.isModLoaded("starlight") || fl.isModLoaded("moonrise")) {
             LOGGER.warn("[Atlas] Starlight/Moonrise detected. Disabling ATLAS Wavefront Light Engine to prevent Mixin conflicts.");
             enableAtlasLighting = false;
             warnings.add("Lighting Engine: Disabled (Delegating to Starlight/Moonrise)");
         }
 
-        // 2. Scheduler Overlaps
         if (fl.isModLoaded("c2me")) {
             LOGGER.error("[Atlas] C2ME detected! Both ATLAS and C2ME extensively rewrite the chunk scheduling state machine.");
             LOGGER.error("[Atlas] Running both will cause catastrophic data corruption or immediate crashes.");
@@ -45,7 +38,6 @@ public final class ModCompatibilityScanner {
             warnings.add("Scheduler: Disabled (Conflict with C2ME. Pick one mod.)");
         }
         
-        // 3. Lithium Entity / Block overlaps
         if (fl.isModLoaded("lithium")) {
             LOGGER.info("[Atlas] Lithium detected. Applying Lithium-safe chunk access wrappers.");
             warnings.add("Lithium Integrations: Active");

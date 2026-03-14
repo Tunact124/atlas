@@ -41,7 +41,6 @@ class ChunkDAGSchedulerTest {
         CompletableFuture<Void> future = scheduler.requestChunk(0, 0, ChunkGenStatus.NOISE, 2, 
                 () -> CompletableFuture.completedFuture(null));
 
-        // Wait for it to complete the chain
         future.get(5, TimeUnit.SECONDS);
 
         assertTrue(future.isDone());
@@ -49,22 +48,20 @@ class ChunkDAGSchedulerTest {
 
     @Test
     void featuresRequireNeighborDependencies() throws Exception {
-        // FEATURES has neighborReadRadius=1, so it needs 8 neighbors at CARVERS status
+         
         CompletableFuture<Void> dummyTask = new CompletableFuture<>();
         CompletableFuture<Void> future = scheduler.requestChunk(5, 5, ChunkGenStatus.FEATURES, 2, 
                 () -> dummyTask);
 
-        // Before dummyTask is completed, the graph should be populated with the neighbor requirements
         assertTrue(scheduler.graphSize() > 10,
                 "FEATURES node should create neighbor dependency nodes, got " + scheduler.graphSize());
                 
-        // Cleanup so thread pool isn't stuck waiting
         scheduler.shutdown();
     }
 
     @Test
     void shutdownClearsState() {
-        scheduler.requestChunk(0, 0, ChunkGenStatus.NOISE, 2, () -> new CompletableFuture<>()); // Hanging task
+        scheduler.requestChunk(0, 0, ChunkGenStatus.NOISE, 2, () -> new CompletableFuture<>());  
         assertTrue(scheduler.graphSize() > 0);
 
         scheduler.shutdown();
@@ -94,7 +91,7 @@ class ChunkDAGSchedulerTest {
         latch.await(10, TimeUnit.SECONDS);
 
         assertTrue(scheduler.nodesCreated() > 0);
-        // Graph size should return to zero, since everything completes immediately
+         
         assertEquals(0, scheduler.graphSize());
     }
 

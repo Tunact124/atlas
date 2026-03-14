@@ -7,9 +7,6 @@ import jdk.jfr.Label;
 import jdk.jfr.Name;
 import jdk.jfr.StackTrace;
 
-/**
- * Emitted by the PID Auto-Tuner when it applies a Bayesian optimized adjustment to the gains.
- */
 @Label("Atlas PID Tuning Adjustment")
 @Name("com.atlas.PIDTuningAdjustment")
 @Description("Records the Gaussian Process updates to PID throttle gains based on Expected Improvement")

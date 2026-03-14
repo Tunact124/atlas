@@ -2,13 +2,8 @@ package com.atlas.prediction;
 
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Tracks and predicts player motion using an Alpha-Beta-Gamma filter (simplified Kalman).
- * Determines movement vectors for predictive chunk generation and handles direction hysteresis.
- */
 public final class PlayerMotionPredictor {
     
-    // Threshold where an angle change invalidates previous predictions (approx 45 degrees)
     private static final double CANCEL_THRESHOLD_DOT = Math.cos(Math.toRadians(45.0));
     private static final int HYSTERESIS_WINDOW_TICKS = 10;
     
@@ -24,9 +19,6 @@ public final class PlayerMotionPredictor {
         this.z = initialPos.z;
     }
 
-    /**
-     * Updates the kinematic state. Call this every server tick with the player's new position.
-     */
     public void update(final Vec3 measuredPos, final int elapsedTicks) {
         if (elapsedTicks <= 0) return;
         
@@ -34,13 +26,11 @@ public final class PlayerMotionPredictor {
         final double dx = measuredPos.x - this.x;
         final double dz = measuredPos.z - this.z;
         
-        // Reject teleportation or extreme rubberbanding / dimension transfers
         if ((dx * dx + dz * dz) > 10000.0) {
             reset(measuredPos);
             return;
         }
 
-        // Alpha-Beta-Gamma constants tuned for Minecraft movement data
         final double alpha = 0.6;
         final double beta = 0.4;
         final double gamma = 0.1;
@@ -64,7 +54,6 @@ public final class PlayerMotionPredictor {
          final double speedSq = vx * vx + vz * vz;
          final double lastSpeedSq = lastPredictedVx * lastPredictedVx + lastPredictedVz * lastPredictedVz;
          
-         // Only evaluate angle shifts if the player is actually moving
          if (speedSq > 0.01 && lastSpeedSq > 0.01) {
              final double dot = (vx * lastPredictedVx + vz * lastPredictedVz) / Math.sqrt(speedSq * lastSpeedSq);
              if (dot < CANCEL_THRESHOLD_DOT) {

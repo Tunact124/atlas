@@ -28,7 +28,7 @@ public final class AtlasThreadPool {
                 threadCount,
                 buildFactory(),
                 this::handleUncaughtException,
-                true // async mode — FIFO ordering for submitted tasks
+                true  
         );
         LOGGER.info("Generation thread pool created: {} threads (work-stealing, async FIFO)", threadCount);
     }

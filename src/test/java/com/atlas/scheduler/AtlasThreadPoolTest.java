@@ -5,9 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Tests the AtlasThreadPool to ensure correct auto-sizing and clean shutdown.
- */
 class AtlasThreadPoolTest {
 
     private AtlasThreadPool pool;

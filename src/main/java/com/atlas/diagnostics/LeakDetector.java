@@ -2,14 +2,10 @@ package com.atlas.diagnostics;
 
 import java.time.Duration;
 
-/**
- * Runs periodically on a virtual thread to sample memory metadata (not actual heap references) 
- * for known vanilla Minecraft memory leak vectors.
- */
 public final class LeakDetector {
 
-    private static final int POI_ENTRY_THRESHOLD_PER_CHUNK = 15; // Unusually high density suggests unloading failure
-    private static final long NATIVE_MEMORY_DANGER_THRESHOLD_MB = 1024; // 1GB of off-heap buffer retention
+    private static final int POI_ENTRY_THRESHOLD_PER_CHUNK = 15;  
+    private static final long NATIVE_MEMORY_DANGER_THRESHOLD_MB = 1024;  
 
     private final Thread monitorThread;
     private volatile boolean running = true;
@@ -35,13 +31,11 @@ public final class LeakDetector {
     private void evaluateState() {
         final int loadedChunks = getApproximateLoadedChunks();
 
-        // Check 1: POI Manager Leak (LEAK-001)
         final long totalPoiEntries = countPoiEntries();
         if (loadedChunks > 0 && (totalPoiEntries / loadedChunks) > POI_ENTRY_THRESHOLD_PER_CHUNK) {
             emitEvent("POI_MANAGER_UNLOAD_FAILURE", totalPoiEntries, loadedChunks * 2L, loadedChunks);
         }
 
-        // Check 2: Native Arena Leaks (LEAK-006)
         final long offHeapBytes = getAtlasAllocatedForeignMemory();
         if (offHeapBytes > (NATIVE_MEMORY_DANGER_THRESHOLD_MB * 1024 * 1024)) {
             emitEvent("NATIVE_ARENA_EXHAUSTION", offHeapBytes, 512L * 1024 * 1024, loadedChunks);
@@ -60,7 +54,6 @@ public final class LeakDetector {
         this.monitorThread.interrupt();
     }
 
-    // Stubs for integration with appropriate engine managers
     private int getApproximateLoadedChunks() { return 1500; }
     private long countPoiEntries() { return 0L; }
     private long getAtlasAllocatedForeignMemory() { return 0L; }

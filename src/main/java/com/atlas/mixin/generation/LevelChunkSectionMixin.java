@@ -24,7 +24,6 @@ public abstract class LevelChunkSectionMixin {
     @Shadow
     private PalettedContainerRO<Holder<Biome>> biomes;
 
-    // Axis order micro-optimization and swapUnsafe injection for Biomes
     @Inject(method = "fillBiomesFromNoise", at = @At("HEAD"), cancellable = true)
     private void ingenium_populateBiomes(BiomeResolver resolver, Climate.Sampler sampler, int x, int y, int z,
             CallbackInfo ci) {

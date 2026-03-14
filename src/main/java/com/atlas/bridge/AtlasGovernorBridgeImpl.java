@@ -8,10 +8,6 @@ import com.atlas.scheduler.AdaptiveThrottleController;
 
 import java.util.Map;
 
-/**
- * Production implementation of the Governor bridge.
- * Exposes all internal ATLAS metrics for AXON policy decisions.
- */
 public final class AtlasGovernorBridgeImpl implements com.atlas.api.AtlasGovernorBridge {
 
     private final ChunkGenerationScheduler scheduler;
@@ -45,7 +41,7 @@ public final class AtlasGovernorBridgeImpl implements com.atlas.api.AtlasGoverno
 
     @Override
     public int[] getHocsTierDistribution() {
-        // Delegate to metrics which tracks hot/warm/cold counts
+         
         long hotCount = metrics.getHotChunkCount();
         long warmCount = metrics.getWarmChunkCount();
         long coldCount = metrics.getColdChunkCount();

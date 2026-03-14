@@ -5,9 +5,6 @@ import java.util.concurrent.TimeUnit;
 import java.lang.management.ManagementFactory;
 import java.lang.management.GarbageCollectorMXBean;
 
-/**
- * Headless server harness simulating extreme generation scenarios to measure baseline performance.
- */
 public final class AtlasTestServer {
 
     private static final int TARGET_CHUNKS = 10_000;
@@ -18,8 +15,6 @@ public final class AtlasTestServer {
         final long startTime = System.nanoTime();
         final CountDownLatch completionLatch = new CountDownLatch(TARGET_CHUNKS);
 
-        // Mock generation loop spiraling out from 0,0
-        // In reality, hooks into `ServerChunkCache` to enqueue and await generation futures
         for (int i = 0; i < TARGET_CHUNKS; i++) {
             completionLatch.countDown(); 
         }

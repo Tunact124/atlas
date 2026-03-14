@@ -7,10 +7,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
-/**
- * Manages 3x3 multi-chunk locks for lighting operations.
- * Resolves deadlocks via timeout and strict ordering.
- */
 public final class LightLockManager {
 
     private static final ConcurrentHashMap<Long, ReentrantReadWriteLock> CHUNK_LOCKS = new ConcurrentHashMap<>();
@@ -22,15 +18,9 @@ public final class LightLockManager {
         return CHUNK_LOCKS.computeIfAbsent(chunkPos, k -> new ReentrantReadWriteLock());
     }
 
-    /**
-     * Acquires 3x3 read locks for a center chunk.
-     * Throws an exception or returns false if a lock times out (preventing
-     * deadlocks).
-     */
     public static boolean acquire3x3ReadLocks(ChunkPos center) {
         long timeoutMs = AtlasConfig.get().lightLockTimeoutMs;
-        // Strict ordering to prevent deadlocks: always sort locks before acquiring.
-        // We do a simple spiral or lexicographical order.
+         
         long[] positions = get3x3Sorted(center);
 
         int acquired = 0;
@@ -57,7 +47,7 @@ public final class LightLockManager {
     }
 
     public static void acquireWriteLock(ChunkPos pos) {
-        // Blocks until it gets the chunk write lock
+         
         getLock(pos.toLong()).writeLock().lock();
     }
 
@@ -73,7 +63,7 @@ public final class LightLockManager {
                 pos[i++] = ChunkPos.asLong(center.x + x, center.z + z);
             }
         }
-        // Naturally sorted if we sort by long value
+         
         java.util.Arrays.sort(pos);
         return pos;
     }

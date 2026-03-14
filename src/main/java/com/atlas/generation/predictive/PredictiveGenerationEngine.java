@@ -11,15 +11,11 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Proactively schedules chunks for generation based on player movement vectors.
- * Eliminates chunk pop-in for fast-moving players (e.g., Elytra flight).
- */
 public final class PredictiveGenerationEngine {
 
-    private static final int HISTORY_SIZE = 20; // 1 second at 20 TPS
-    private static final double TELEPORT_THRESHOLD_SQ = 256.0; // 16 blocks per tick max normal speed
-    private static final double MIN_SPEED_FOR_PREDICTION = 0.5; // Blocks per tick
+    private static final int HISTORY_SIZE = 20;  
+    private static final double TELEPORT_THRESHOLD_SQ = 256.0;  
+    private static final double MIN_SPEED_FOR_PREDICTION = 0.5;  
     private static final int MAX_PREDICT_CHUNKS = 32;
 
     private final ConcurrentHashMap<UUID, PlayerTrajectory> trajectories = new ConcurrentHashMap<>();
@@ -35,15 +31,14 @@ public final class PredictiveGenerationEngine {
             traj.recordPosition(player.getX(), player.getZ());
 
             if (traj.confidence < 0.4 || traj.speed < MIN_SPEED_FOR_PREDICTION) {
-                continue; // Stationary, erratic, or moving too slowly to warrant pre-generation
+                continue;  
             }
 
-            // Scale generation cone depth based on speed. Elytra speeds (~3 blocks/tick) will push further.
             int predictChunks = Math.min((int) (traj.speed * 10), MAX_PREDICT_CHUNKS);
             if (predictChunks < 2) continue;
 
             double angle = Math.atan2(traj.predictedDz, traj.predictedDx);
-            double spread = Math.PI / 4.0; // 45-degree predictive cone
+            double spread = Math.PI / 4.0;  
 
             ChunkPos current = player.chunkPosition();
             for (int dist = 1; dist <= predictChunks; dist++) {
@@ -59,18 +54,16 @@ public final class PredictiveGenerationEngine {
 
                     scheduler.submit(
                         new ChunkPos(cx, cz),
-                        net.minecraft.world.level.chunk.status.ChunkStatus.FULL, // Full terrain and features
+                        net.minecraft.world.level.chunk.ChunkStatus.FULL,  
                         mappedPriority,
                         () -> {
-                            // Proactive fetch (In a fully integrated environment, this delegates to the DAG)
-                            // server.getLevel(...).getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, true);
+                             
                         }
                     );
                 }
             }
         }
 
-        // Memory Leak Prevention: Purge disconnected or dead players
         if (trajectories.size() > activePlayers.size()) {
             trajectories.keySet().retainAll(activePlayers);
         }
@@ -92,7 +85,6 @@ public final class PredictiveGenerationEngine {
                 double dx = x - xHistory[lastIdx];
                 double dz = z - zHistory[lastIdx];
                 
-                // Guard against sudden teleports corrupting the linear regression vector
                 if ((dx * dx + dz * dz) > TELEPORT_THRESHOLD_SQ) {
                     writeIdx = 0; 
                 }
@@ -140,7 +132,6 @@ public final class PredictiveGenerationEngine {
             this.predictedDz = dz;
             this.speed = Math.sqrt(dx * dx + dz * dz);
 
-            // Compute R^2 to filter out erratic spinning/strafing
             double meanX = sumX / n;
             double meanZ = sumZ / n;
             double ssResX = 0, ssTotX = 0, ssResZ = 0, ssTotZ = 0;

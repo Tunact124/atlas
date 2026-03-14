@@ -3,12 +3,6 @@ package com.atlas.generator;
 import jdk.incubator.vector.FloatVector;
 import jdk.incubator.vector.VectorSpecies;
 
-/**
- * SIMD-aligned coordinate storage for vectorized noise evaluation.
- *
- * Uses plain float arrays instead of MemorySegment — works with
- * FloatVector.fromArray() and avoids --enable-preview requirement.
- */
 public final class VectorizedCoordinates {
 
     public static final VectorSpecies<Float> SPECIES = FloatVector.SPECIES_PREFERRED;

@@ -35,7 +35,7 @@ class WavefrontSchedulerTest {
 
     @Test
     void totalChunksFormula() {
-        // Total through ring R = (2R+1)²
+         
         assertEquals(1, WavefrontBuilder.totalChunksInRadius(0));
         assertEquals(9, WavefrontBuilder.totalChunksInRadius(1));
         assertEquals(25, WavefrontBuilder.totalChunksInRadius(2));
@@ -52,7 +52,7 @@ class WavefrontSchedulerTest {
     void negativeCenterHandled() {
         int[][] positions = WavefrontBuilder.computeRingPositions(-100, -200, 1);
         assertEquals(8, positions.length);
-        // All positions should be around (-100, -200)
+         
         for (int[] pos : positions) {
             assertTrue(Math.abs(pos[0] + 100) <= 1);
             assertTrue(Math.abs(pos[1] + 200) <= 1);
@@ -93,9 +93,8 @@ class WavefrontSchedulerTest {
         int expected = WavefrontBuilder.totalChunksInRadius(radius);
         CountDownLatch latch = new CountDownLatch(expected);
 
-        // With single thread, waves must execute sequentially ring-by-ring
         scheduler.scheduleFromCenter(0, 0, radius, 0, (x, z) -> {
-            // Compute which ring this chunk belongs to
+             
             int ring = Math.max(Math.abs(x), Math.abs(z));
             int last = lastRingSeen.get();
             if (ring < last) {
@@ -123,7 +122,6 @@ class WavefrontSchedulerTest {
         scheduler.scheduleFromCenter(0, 0, radius, 0, (x, z) -> latch.countDown());
         assertTrue(latch.await(5, TimeUnit.SECONDS));
 
-        // Wait a bit for metrics to settle
         Thread.sleep(100);
         assertTrue(scheduler.totalChunksScheduled() >= expected);
         assertTrue(scheduler.totalWavesScheduled() >= radius + 1);

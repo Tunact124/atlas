@@ -7,19 +7,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import java.util.AbstractList;
 
-/**
- * A highly memory-efficient list that stores StructureBlockInfos as packed
- * primitive
- * arrays and palettes instead of allocating thousands of StructureBlockInfo
- * objects.
- */
 public final class PalettedStructureBlockInfoList extends AbstractList<StructureTemplate.StructureBlockInfo> {
 
-    // Parallel arrays
-    private final long[] packedPositions; // BlockPos asLong()
-    private final int[] statePaletteIds; // index into states array
-    private final BlockState[] states; // unique block states
-    private final CompoundTag[] nbts; // block entity NBTs, mostly null
+    private final long[] packedPositions;  
+    private final int[] statePaletteIds;  
+    private final BlockState[] states;  
+    private final CompoundTag[] nbts;  
 
     private final int size;
 
@@ -29,7 +22,6 @@ public final class PalettedStructureBlockInfoList extends AbstractList<Structure
         this.statePaletteIds = new int[size];
         this.nbts = new CompoundTag[size];
 
-        // Simple palette building
         TrojanFastList<BlockState> stateList = new TrojanFastList<>(16);
 
         for (int i = 0; i < size; i++) {
@@ -40,7 +32,7 @@ public final class PalettedStructureBlockInfoList extends AbstractList<Structure
             BlockState state = info.state();
             int pId = -1;
             for (int p = 0; p < stateList.size; p++) {
-                if (stateList.get(p) == state) { // identity check is fine for BlockStates
+                if (stateList.get(p) == state) {  
                     pId = p;
                     break;
                 }

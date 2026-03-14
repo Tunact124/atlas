@@ -10,8 +10,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LockFreeChunkMapTest {
 
-    // Mockito struggles deeply with Minecraft's 'ChunkHolder' due to its internal 
-    // threading and state logic. We use a fast, clean fake for the Map testing.
     private ChunkHolder createMockHolder(int x, int z) {
         return new ChunkHolder(new ChunkPos(x, z), 0, null, null, null, null);
     }
@@ -21,18 +19,15 @@ class LockFreeChunkMapTest {
         LockFreeChunkMap map = new LockFreeChunkMap();
         ChunkHolder mockHolder = createMockHolder(5, 10);
 
-        // Put a holder
         ChunkHolder result = map.putIfAbsent(5, 10, mockHolder);
         assertSame(mockHolder, result);
 
-        // Get the holder
         ChunkHolder retrieved = map.get(5, 10);
         assertSame(mockHolder, retrieved);
 
-        // Try put again, should return existing
         ChunkHolder mockHolder2 = createMockHolder(5, 10);
         ChunkHolder result2 = map.putIfAbsent(5, 10, mockHolder2);
-        assertSame(mockHolder, result2); // Returns the FIRST inserted one
+        assertSame(mockHolder, result2);  
     }
 
     @Test
@@ -83,7 +78,7 @@ class LockFreeChunkMapTest {
 
         boolean replaced = map.replace(10, 10, wrongOldHolder, newHolder);
         assertFalse(replaced);
-        assertSame(currentHolder, map.get(10, 10)); // Unchanged
+        assertSame(currentHolder, map.get(10, 10));  
     }
 
     @Test

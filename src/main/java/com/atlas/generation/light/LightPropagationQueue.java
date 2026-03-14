@@ -1,9 +1,5 @@
 package com.atlas.generation.light;
 
-/**
- * Primitive-backed fast queue for light propagation.
- * Bypasses Node allocation in LinkedList or boxing in ArrayDeque<Long>.
- */
 public final class LightPropagationQueue {
 
     private long[] queue;

@@ -6,11 +6,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-/**
- * Detects mods that conflict with ATLAS at startup. Hard conflicts (both
- * replace the same vanilla system) get ERROR-level logs. Soft conflicts
- * get WARN with instructions.
- */
 public final class ConflictDetector {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/Compat");
@@ -34,7 +29,6 @@ public final class ConflictDetector {
     private ConflictDetector() {
     }
 
-    /** @return true if a hard conflict was detected */
     public static boolean scan() {
         FabricLoader loader = FabricLoader.getInstance();
         boolean hardConflictFound = false;
@@ -52,7 +46,6 @@ public final class ConflictDetector {
             }
         }
 
-        // Log compatible companions
         if (loader.isModLoaded("ingenium")) {
             LOGGER.info("[ATLAS] Ingenium detected — Governor bridge available");
         }

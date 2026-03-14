@@ -7,10 +7,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Atlas Parallel Light Engine.
- * Moves Vanilla's LightEngine execution off the main thread onto the GenPool.
- */
 public final class ParallelLightEngine {
 
     private ParallelLightEngine() {
@@ -18,10 +14,6 @@ public final class ParallelLightEngine {
 
     private static final WavefrontLightEngine WAVEFRONT_ENGINE = new WavefrontLightEngine();
     
-    /**
-     * Submits a lighting task to the GenPool.
-     * Integrates Wavefront processing.
-     */
     public static CompletableFuture<Void> lightChunkAsync(ChunkAccess chunk, Runnable vanillaLightTask) {
         if (!AtlasConfig.get().enableParallelLighting) {
             vanillaLightTask.run();
@@ -33,8 +25,7 @@ public final class ParallelLightEngine {
         AtlasMod.getInstance().getPoolManager().submitGeneration(() -> {
             boolean locked = false;
             try {
-                // Try to acquire locks. If it fails, we fall back to doing it when available or
-                // fail safely
+                 
                 locked = LightLockManager.acquire3x3ReadLocks(chunk.getPos());
                 if (locked) {
                     vanillaLightTask.run();

@@ -10,11 +10,6 @@ import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
-/**
- * Atlas Region Format (ARF) file — replaces vanilla .mca region files.
- *
- * Uses ByteBuffer (stable Java 21 API) — no --enable-preview required.
- */
 public final class ARFRegionFile implements AutoCloseable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/ARF");
@@ -60,7 +55,6 @@ public final class ARFRegionFile implements AutoCloseable {
         int totalHeaderSize = ARFHeader.DATA_START;
         headerBuffer = ByteBuffer.allocateDirect(totalHeaderSize).order(ByteOrder.LITTLE_ENDIAN);
 
-        // Zero fill
         for (int i = 0; i < totalHeaderSize; i++) {
             headerBuffer.put(i, (byte) 0);
         }

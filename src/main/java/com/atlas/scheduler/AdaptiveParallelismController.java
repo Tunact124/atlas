@@ -9,9 +9,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Monitors queue depth and CPU usage at runtime to dynamically scale generation workers.
- */
 public final class AdaptiveParallelismController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/AdaptiveParallelism");
@@ -20,10 +17,9 @@ public final class AdaptiveParallelismController {
     private final ScheduledExecutorService monitorService;
     private final int maxThreads;
     
-    // Configurable thresholds
     private static final long HIGH_QUEUE_THRESHOLD = 500;
     private static final long LOW_QUEUE_THRESHOLD = 50;
-    private static final double MAX_CPU_LOAD = 0.85; // 85% cpu load limit
+    private static final double MAX_CPU_LOAD = 0.85;  
     
     public AdaptiveParallelismController(AtlasThreadPoolManager poolManager) {
         this.poolManager = poolManager;
@@ -53,7 +49,6 @@ public final class AdaptiveParallelismController {
             
             double systemCpuLoad = getSystemCpuLoad();
 
-            // Scale UP if queue is building up and CPU isn't maxed out
             if (queued > HIGH_QUEUE_THRESHOLD && systemCpuLoad < MAX_CPU_LOAD) {
                 if (currentTarget < maxThreads) {
                     poolManager.setGenerationThreadCount(currentTarget + 1);
@@ -61,7 +56,7 @@ public final class AdaptiveParallelismController {
                         currentTarget + 1, queued, (int)(systemCpuLoad * 100));
                 }
             } 
-            // Scale DOWN if queue is low or CPU is exhausted
+             
             else if (queued < LOW_QUEUE_THRESHOLD || systemCpuLoad > 0.95) {
                 if (currentTarget > baseCount) {
                     poolManager.setGenerationThreadCount(currentTarget - 1);

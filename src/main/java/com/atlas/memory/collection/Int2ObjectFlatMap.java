@@ -2,15 +2,6 @@ package com.atlas.memory.collection;
 
 import java.util.Arrays;
 
-/**
- * Sorted parallel-array map from {@code int} keys to {@code Object} values.
- * Binary search on the int key array — zero per-entry overhead, excellent locality.
- *
- * Designed for palette lookups where the key space is small (block state IDs)
- * and insertions happen in bulk during section serialization.
- *
- * Not thread-safe — intended for single-threaded generation or transition contexts.
- */
 public final class Int2ObjectFlatMap<V> {
 
     private static final int DEFAULT_CAPACITY = 16;
@@ -29,11 +20,6 @@ public final class Int2ObjectFlatMap<V> {
         this.size = 0;
     }
 
-    /**
-     * Insert or replace a value for the given key. Maintains sorted key order.
-     *
-     * @return the previous value if the key already existed, otherwise null
-     */
     @SuppressWarnings("unchecked")
     public V put(int key, V value) {
         int idx = Arrays.binarySearch(keys, 0, size, key);
@@ -43,11 +29,9 @@ public final class Int2ObjectFlatMap<V> {
             return old;
         }
 
-        // Insertion point (negative index from binarySearch)
         int insertionPoint = -(idx + 1);
         ensureCapacity(size + 1);
 
-        // Shift right to maintain sort
         System.arraycopy(keys, insertionPoint, keys, insertionPoint + 1, size - insertionPoint);
         System.arraycopy(values, insertionPoint, values, insertionPoint + 1, size - insertionPoint);
 
@@ -57,7 +41,6 @@ public final class Int2ObjectFlatMap<V> {
         return null;
     }
 
-    /** Retrieve the value for the given key, or null if absent. */
     @SuppressWarnings("unchecked")
     public V get(int key) {
         int idx = Arrays.binarySearch(keys, 0, size, key);
@@ -68,7 +51,6 @@ public final class Int2ObjectFlatMap<V> {
         return Arrays.binarySearch(keys, 0, size, key) >= 0;
     }
 
-    /** Remove the entry for the given key. Returns the removed value or null. */
     @SuppressWarnings("unchecked")
     public V remove(int key) {
         int idx = Arrays.binarySearch(keys, 0, size, key);
@@ -81,7 +63,7 @@ public final class Int2ObjectFlatMap<V> {
             System.arraycopy(values, idx + 1, values, idx, moveCount);
         }
         size--;
-        values[size] = null; // help GC
+        values[size] = null;  
         return old;
     }
 
@@ -98,7 +80,6 @@ public final class Int2ObjectFlatMap<V> {
         size = 0;
     }
 
-    /** Direct access to the key at a given index (0-based, sorted order). */
     public int keyAt(int index) {
         if (index < 0 || index >= size) {
             throw new IndexOutOfBoundsException("index=" + index + ", size=" + size);
@@ -106,7 +87,6 @@ public final class Int2ObjectFlatMap<V> {
         return keys[index];
     }
 
-    /** Direct access to the value at a given index (0-based, sorted order). */
     @SuppressWarnings("unchecked")
     public V valueAt(int index) {
         if (index < 0 || index >= size) {
@@ -115,7 +95,6 @@ public final class Int2ObjectFlatMap<V> {
         return (V) values[index];
     }
 
-    /** Iterate all entries in sorted key order. */
     @SuppressWarnings("unchecked")
     public void forEach(IntObjectConsumer<V> consumer) {
         for (int i = 0; i < size; i++) {

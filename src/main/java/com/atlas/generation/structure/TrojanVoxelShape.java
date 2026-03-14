@@ -1,6 +1,6 @@
 package com.atlas.generation.structure;
 
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.VoxelShape;        
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
 import net.minecraft.core.Direction;
 import it.unimi.dsi.fastutil.doubles.DoubleList;

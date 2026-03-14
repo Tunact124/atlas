@@ -1,6 +1,6 @@
 package com.atlas.scheduler;
 
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkStatus;
 
 import java.util.Map;
 
@@ -30,7 +30,7 @@ public final class ChunkStatusDependencies {
     );
 
     public static StatusFootprint getFootprint(ChunkStatus status) {
-        return FOOTPRINTS.getOrDefault(status.getName(), DEFAULT);
+        return FOOTPRINTS.getOrDefault(status.toString(), DEFAULT);
     }
 
     public static int getReadRadius(ChunkStatus status) {

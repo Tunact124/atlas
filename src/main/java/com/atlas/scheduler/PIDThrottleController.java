@@ -4,15 +4,6 @@ import com.atlas.config.AtlasConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * PID controller that governs background chunk generation throughput.
- *
- * Operates on MSPT (milliseconds per tick). When MSPT exceeds the setpoint,
- * the controller reduces the background task budget toward zero. When MSPT
- * is below setpoint, the budget grows toward MAX_BACKGROUND_TASKS.
- *
- * Runs once per server tick via {@link #update(double)}.
- */
 public final class PIDThrottleController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/PIDThrottle");
@@ -38,7 +29,6 @@ public final class PIDThrottleController {
         this.kd = config.pidKd;
     }
 
-    /** Constructor for testing with explicit gains. */
     public PIDThrottleController(double kp, double ki, double kd) {
         this.setpointMs = DEFAULT_SETPOINT_MS;
         this.kp = kp;
@@ -46,16 +36,8 @@ public final class PIDThrottleController {
         this.kd = kd;
     }
 
-    /**
-     * Update the controller with the current tick's MSPT.
-     * Call once per server tick.
-     *
-     * @param currentMspt milliseconds the last tick took
-     * @return the allowed background task budget for this tick
-     */
     public int update(double currentMspt) {
-        // Positive error = headroom (MSPT below setpoint)
-        // Negative error = overloaded (MSPT above setpoint)
+         
         double error = setpointMs - currentMspt;
 
         integral = Math.clamp(integral + error, INTEGRAL_CLAMP_MIN, INTEGRAL_CLAMP_MAX);
@@ -69,12 +51,10 @@ public final class PIDThrottleController {
         return budget;
     }
 
-    /** Current background task budget. */
     public int getAllowedBackgroundTasks() {
         return allowedBackgroundTasks;
     }
 
-    /** Whether any background tasks are allowed right now. */
     public boolean isBackgroundAllowed() {
         return allowedBackgroundTasks > 0;
     }

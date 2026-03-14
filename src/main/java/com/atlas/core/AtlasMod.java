@@ -177,7 +177,12 @@ public final class AtlasMod implements ModInitializer {
 
             tickCounter++;
             long tickDuration = System.nanoTime() - tickStart;
-            metrics.recordTick(server.getAverageTickTimeNanos());
+            
+            long totalNanos = 0;
+            long[] times = server.tickTimes;
+            for (long t : times) totalNanos += t;
+            long avgNanos = times.length > 0 ? totalNanos / times.length : 0;
+            metrics.recordTick(avgNanos);
 
             if (tickCounter % 20 == 0) {
                 metrics.recordHeapUsage();

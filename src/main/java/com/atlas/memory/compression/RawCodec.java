@@ -2,7 +2,6 @@ package com.atlas.memory.compression;
 
 import com.atlas.memory.OffHeapChunkHeader;
 
-/** No-op pass-through: stores data uncompressed. */
 public final class RawCodec implements CompressionCodec {
 
     public static final RawCodec INSTANCE = new RawCodec();

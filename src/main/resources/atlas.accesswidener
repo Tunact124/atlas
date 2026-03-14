@@ -1,6 +1,18 @@
 accessWidener v2 named
+
+# LevelChunkSection
 accessible field net/minecraft/world/level/chunk/LevelChunkSection states Lnet/minecraft/world/level/chunk/PalettedContainer;
 accessible field net/minecraft/world/level/chunk/LevelChunkSection biomes Lnet/minecraft/world/level/chunk/PalettedContainerRO;
 accessible field net/minecraft/world/level/chunk/LevelChunkSection nonEmptyBlockCount S
 accessible field net/minecraft/world/level/chunk/LevelChunkSection tickingBlockCount S
 accessible field net/minecraft/world/level/chunk/LevelChunkSection tickingFluidCount S
+
+# DensityFunctions
+accessible class net/minecraft/world/level/levelgen/DensityFunctions$TwoArgumentSimpleFunction
+accessible class net/minecraft/world/level/levelgen/DensityFunctions$TwoArgumentSimpleFunction$Type
+
+# VoxelShape
+accessible method net/minecraft/world/phys/shapes/VoxelShape <init> (Lnet/minecraft/world/phys/shapes/DiscreteVoxelShape;)V
+
+# NoiseChunk
+accessible field net/minecraft/world/level/levelgen/NoiseChunk generator Lnet/minecraft/world/level/levelgen/NoiseBasedChunkGenerator;

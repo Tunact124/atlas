@@ -4,12 +4,6 @@ import net.minecraft.world.level.levelgen.NoiseSettings;
 
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Generation Shape Caching
- * Caches the result of noise cell dimension calculations inside NoiseSettings.
- * These are called extremely frequently during noise generation but never
- * change for a given config instance.
- */
 public final class GenerationShapeCache {
 
     public record CachedShape(

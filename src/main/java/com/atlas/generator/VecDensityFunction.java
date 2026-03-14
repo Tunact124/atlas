@@ -3,11 +3,6 @@ package com.atlas.generator;
 import jdk.incubator.vector.FloatVector;
 import jdk.incubator.vector.VectorSpecies;
 
-/**
- * Vectorized density function tree for SIMD noise evaluation.
- *
- * Uses float arrays for coordinate access — no java.lang.foreign preview APIs.
- */
 public sealed interface VecDensityFunction
         permits VecDensityFunction.VecConstant,
                 VecDensityFunction.VecAdd,

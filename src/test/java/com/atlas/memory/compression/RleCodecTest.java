@@ -18,7 +18,7 @@ class RleCodecTest {
         byte[] decompressed = codec.decompress(compressed, raw.length);
 
         assertArrayEquals(raw, decompressed);
-        // All-zeros should compress very well
+         
         assertTrue(compressed.length < raw.length / 2,
                 "All-zero data should compress significantly, got " + compressed.length);
     }
@@ -76,7 +76,7 @@ class RleCodecTest {
 
     @Test
     void longRunLengthExceedsShortMax() {
-        // 200 identical bytes — run > 127, triggers two-byte encoding
+         
         byte[] raw = new byte[200];
         Arrays.fill(raw, (byte) 0xAA);
         byte[] compressed = codec.compress(raw);

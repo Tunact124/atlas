@@ -10,10 +10,6 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Conditional mixin application. Allows disabling specific mixin groups
- * via config without removing the mod.
- */
 public final class AtlasMixinPlugin implements IMixinConfigPlugin {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/Mixin");
@@ -30,7 +26,7 @@ public final class AtlasMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        // All mixins enabled for alpha. Future: config-driven gating per mixin group.
+         
         return true;
     }
 

@@ -1,8 +1,5 @@
 package com.atlas.api.generator;
 
-/**
- * Sealed hierarchy enforcing safe generator extensions.
- */
 public sealed interface IAtlasGenerator permits 
     IAtlasGenerator.TerrainShaper, 
     IAtlasGenerator.SurfaceDecorator, 

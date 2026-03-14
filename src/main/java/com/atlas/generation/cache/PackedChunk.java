@@ -50,7 +50,7 @@ public final class PackedChunk {
             // 1. Write Header (32 bytes)
             buf.writeInt(chunk.getPos().x);
             buf.writeInt(chunk.getPos().z);
-            buf.writeInt(chunk.getPersistedStatus().hashCode()); // MC 1.21 status is an object/holder, we just hash it
+            buf.writeInt(chunk.getStatus().hashCode()); // MC 1.21 status is an object/holder, we just hash it
 
             LevelChunkSection[] sections = chunk.getSections();
             buf.writeInt(sections.length);

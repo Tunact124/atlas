@@ -3,11 +3,6 @@ package com.atlas.io.arf;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-/**
- * ARF (Atlas Region Format) file header layout.
- *
- * Uses ByteBuffer (stable Java 21 API) — no --enable-preview required.
- */
 public final class ARFHeader {
 
     public static final long MAGIC = 0x41544C5352474E00L;

@@ -9,15 +9,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/**
- * Detects NUMA topology natively on Linux via sysfs.
- * Falls back to single-node detection on Windows, macOS, or unsupported systems.
- */
 public final class NUMATopologyDetector {
 
     private static final Path SYSFS_NODE_PATH = Path.of("/sys/devices/system/node");
     
-    // Map of NUMA node ID -> List of logical CPU IDs
     private final Map<Integer, int[]> nodeToCpus = new HashMap<>();
     private final boolean isNumaActive;
 
@@ -28,14 +23,14 @@ public final class NUMATopologyDetector {
                 active = detectLinuxTopology();
             }
         } catch (final Exception e) {
-            // Silently fall back to uniform memory access
+             
         }
         this.isNumaActive = active && this.nodeToCpus.size() > 1;
         
         if (!this.isNumaActive) {
-            // Fallback: Bind all to node 0
+             
             this.nodeToCpus.clear();
-            this.nodeToCpus.put(0, new int[]{0}); // Dummy CPU for uniform systems
+            this.nodeToCpus.put(0, new int[]{0});  
         }
     }
 
@@ -59,9 +54,6 @@ public final class NUMATopologyDetector {
         return !this.nodeToCpus.isEmpty();
     }
 
-    /**
-     * Parses sysfs cpulist format (e.g., "0-3,8-11") into an array of discrete IDs.
-     */
     private int[] parseCpuList(final String cpuList) {
         if (cpuList.isEmpty()) return new int[0];
         

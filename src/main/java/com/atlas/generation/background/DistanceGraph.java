@@ -4,10 +4,6 @@ import net.minecraft.world.level.ChunkPos;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Set;
 
-/**
- * Stores chunk priority distances graph similar to vanilla ticket level system,
- * but customized for pregeneration logic tracking.
- */
 public final class DistanceGraph {
 
     private final ConcurrentHashMap<Long, Integer> chunkDistances = new ConcurrentHashMap<>();
@@ -21,7 +17,7 @@ public final class DistanceGraph {
     }
 
     public int getDistance(ChunkPos pos) {
-        return chunkDistances.getOrDefault(pos.toLong(), 34); // 34 is equivalent to vanilla non-ticking
+        return chunkDistances.getOrDefault(pos.toLong(), 34);  
     }
 
     public Set<Long> getTrackedChunks() {

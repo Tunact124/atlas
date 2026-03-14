@@ -10,10 +10,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Objects;
 
-/**
- * Provides crash-safe atomicity for Chunk I/O by writing completed chunk bytes 
- * into an append-only Write-Ahead Log (.wal) before mutating the actual AARF region file.
- */
 public final class ChunkWalManager implements AutoCloseable {
 
     private final Path walPath;
@@ -30,11 +26,6 @@ public final class ChunkWalManager implements AutoCloseable {
                 StandardOpenOption.APPEND);
     }
 
-    /**
-     * Appends a chunk write operation to the WAL.
-     * Record Format: 
-     * [SeqNum(8)] [ChunkX(4)] [ChunkZ(4)] [Timestamp(8)] [Length(4)] [Data...] [CRC32C(4)]
-     */
     public synchronized void writeEntry(final ChunkPos pos, final byte[] chunkData) throws IOException {
         final int checksum = ChunkChecksum.compute(chunkData);
         final int entrySize = 8 + 4 + 4 + 8 + 4 + chunkData.length + 4;
@@ -54,13 +45,9 @@ public final class ChunkWalManager implements AutoCloseable {
             this.channel.write(buffer);
         }
         
-        // Force the OS page cache to sync to physical disk ensuring crash durability
         this.channel.force(false); 
     }
 
-    /**
-     * Truncates and deletes the WAL. Called during a graceful server shutdown.
-     */
     public void flushAndClean() throws IOException {
         this.channel.close();
         if (Files.exists(this.walPath)) {

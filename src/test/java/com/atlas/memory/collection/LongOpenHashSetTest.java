@@ -15,7 +15,7 @@ class LongOpenHashSetTest {
         LongOpenHashSet set = new LongOpenHashSet();
         assertTrue(set.add(42L));
         assertTrue(set.add(100L));
-        assertFalse(set.add(42L)); // duplicate
+        assertFalse(set.add(42L));  
 
         assertTrue(set.contains(42L));
         assertTrue(set.contains(100L));
@@ -74,7 +74,7 @@ class LongOpenHashSetTest {
 
     @Test
     void chunkPositionPattern() {
-        // Simulates typical chunk position storage
+         
         LongOpenHashSet set = new LongOpenHashSet(256);
         for (int x = -16; x <= 16; x++) {
             for (int z = -16; z <= 16; z++) {

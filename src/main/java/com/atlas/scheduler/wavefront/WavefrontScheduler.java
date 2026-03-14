@@ -8,21 +8,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiConsumer;
 
-/**
- * Wavefront-based batch scheduler for chunk generation.
- *
- * Instead of scheduling individual chunks with per-chunk dependency tracking,
- * schedules WAVEFRONTS — concentric rings expanding outward from a center.
- *
- * Properties:
- *   - All chunks in wave N can run fully parallel (no intra-wave deps)
- *   - Wave N+1 starts ONLY when wave N completes to required status
- *   - Waves can OVERLAP statuses if the status gap ≥ neighbor distance
- *   - Zero per-chunk CompletableFuture allocation
- *   - Zero per-chunk dependency graph traversal
- *
- * Expected improvement: 30-40% reduction in scheduling overhead.
- */
 public final class WavefrontScheduler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/Wavefront");
@@ -38,16 +23,6 @@ public final class WavefrontScheduler {
         this.executor = executor;
     }
 
-    /**
-     * Schedule generation from a center outward in concentric rings.
-     *
-     * @param centerX       center chunk X
-     * @param centerZ       center chunk Z
-     * @param radius        maximum ring radius
-     * @param statusOrdinal the target generation status ordinal
-     * @param work          callback (chunkX, chunkZ) → generate this chunk
-     * @return the outermost Wave handle for monitoring completion
-     */
     public Wave scheduleFromCenter(int centerX, int centerZ, int radius,
                                    int statusOrdinal,
                                    BiConsumer<Integer, Integer> work) {
@@ -63,7 +38,6 @@ public final class WavefrontScheduler {
             previousWave = wave;
         }
 
-        // Kick off ring 0 — cascades outward
         if (previousWave != null) {
             Wave root = previousWave;
             while (root.dependency() != null) {
@@ -75,15 +49,9 @@ public final class WavefrontScheduler {
         return previousWave;
     }
 
-    /**
-     * Schedule a pre-built wave chain. The root wave (ring 0) is kicked off
-     * immediately; subsequent waves trigger on completion.
-     */
     public void scheduleWaveChain(Wave rootWave) {
         rootWave.schedule(executor);
     }
-
-    // ---- Metrics ----
 
     void recordWaveScheduled(int chunkCount) {
         totalWavesScheduled.incrementAndGet();
@@ -98,12 +66,6 @@ public final class WavefrontScheduler {
     public long totalChunksScheduled() { return totalChunksScheduled.get(); }
     public long totalWavesCompleted() { return totalWavesCompleted.get(); }
 
-    /**
-     * A single wavefront — a ring of chunks that can all execute in parallel.
-     *
-     * Completion is tracked by an atomic counter. When all chunks in the wave
-     * complete, the next wave is triggered automatically via CAS-guarded callback.
-     */
     public static final class Wave {
         private final int ring;
         private final int statusOrdinal;
@@ -129,15 +91,13 @@ public final class WavefrontScheduler {
             this.work = work;
             this.scheduler = scheduler;
 
-            // Link: previous wave's next → this wave
             this.nextWave = null;
             if (previousWave != null) {
-                // Store reference so previous wave can trigger us
+                 
                 previousWave.setNextWave(this);
             }
         }
 
-        // Mutable link set once during construction chain
         private Wave nextWaveRef;
 
         private void setNextWave(Wave next) {
@@ -172,7 +132,7 @@ public final class WavefrontScheduler {
         private void onChunkComplete(ExecutorService executor) {
             int count = completed.incrementAndGet();
             if (count == positions.length) {
-                // CAS guard: exactly one thread triggers the next wave
+                 
                 done = true;
                 endTimeNanos = System.nanoTime();
                 scheduler.recordWaveCompleted();
@@ -186,8 +146,6 @@ public final class WavefrontScheduler {
                 }
             }
         }
-
-        // ---- Accessors ----
 
         public int ring() { return ring; }
         public int statusOrdinal() { return statusOrdinal; }

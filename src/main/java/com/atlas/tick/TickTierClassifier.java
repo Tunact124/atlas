@@ -6,18 +6,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 
-/**
- * Classifies chunks into tick tiers based on Chebyshev distance to nearest player.
- *
- * Distance ranges (configurable via AtlasConfig):
- *   FULL:    0 to simulationDistance (default: server sim distance)
- *   REDUCED: simulationDistance+1 to reducedTickRadius
- *   MINIMAL: reducedTickRadius+1 to noTickRadius
- *   NONE:    beyond noTickRadius, up to viewDistance
- */
 public final class TickTierClassifier {
 
-    /** Default reduced tick radius — between simulation distance and view distance. */
     private static final int DEFAULT_REDUCED_RADIUS = 10;
     private static final int DEFAULT_NO_TICK_RADIUS = 16;
 
@@ -31,13 +21,6 @@ public final class TickTierClassifier {
         this.noTickRadius = Math.max(reducedTickRadius + 4, DEFAULT_NO_TICK_RADIUS);
     }
 
-    /**
-     * Classify a chunk based on its distance to the nearest player.
-     *
-     * @param chunkPos the chunk to classify
-     * @param players  all online players (for distance calculation)
-     * @return the appropriate TickTier
-     */
     public TickTier classify(ChunkPos chunkPos, List<ServerPlayer> players) {
         if (players.isEmpty()) return TickTier.NONE;
 
@@ -57,7 +40,6 @@ public final class TickTierClassifier {
         return classifyByDistance(minDistance);
     }
 
-    /** Classify directly from a precomputed Chebyshev distance. */
     public TickTier classifyByDistance(int chebyshevDistance) {
         if (chebyshevDistance <= fullTickRadius) return TickTier.FULL;
         if (chebyshevDistance <= reducedTickRadius) return TickTier.REDUCED;

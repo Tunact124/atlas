@@ -3,9 +3,6 @@ package com.atlas.control.safety;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Implements the Circuit Breaker pattern to protect failing Atlas subsystems.
- */
 public final class CircuitBreaker {
 
     public enum State { CLOSED, OPEN, HALF_OPEN }
@@ -32,7 +29,7 @@ public final class CircuitBreaker {
     }
 
     public boolean tryAcquirePermission() {
-        if (EmergencyMode.isActive()) return false; // Hard-disabled globally
+        if (EmergencyMode.isActive()) return false;  
 
         final State state = this.currentState.get();
         if (state == State.CLOSED) {
@@ -47,7 +44,7 @@ public final class CircuitBreaker {
             return false;
         }
 
-        return false; // HALF_OPEN only allows the single probe we effectively just granted.
+        return false;  
     }
 
     public void recordSuccess() {

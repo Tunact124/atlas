@@ -5,11 +5,6 @@ import jdk.incubator.vector.IntVector;
 import jdk.incubator.vector.VectorOperators;
 import jdk.incubator.vector.VectorSpecies;
 
-/**
- * SIMD-vectorized Perlin noise using the Vector API (jdk.incubator.vector).
- *
- * Uses float arrays for coordinate access — no java.lang.foreign preview APIs.
- */
 public final class VecPerlinNoise implements VecDensityFunction {
 
     private static final VectorSpecies<Float> F_SPECIES = FloatVector.SPECIES_PREFERRED;

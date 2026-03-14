@@ -9,10 +9,6 @@ public final class SoASectionLayout {
     public static final int MAGIC = 0x41544C53;
     public static final int SIMD_ALIGNMENT = 64;
 
-    /**
-     * The 64-byte chunk header precedes all section data in a full chunk segment.
-     * Matches OffHeapChunkHeader.HEADER_SIZE.
-     */
     public static final int CHUNK_HEADER_SIZE = 64;
 
     private static final int MAGIC_OFFSET = 0;

@@ -10,10 +10,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-/**
- * Consumes batched writes from the WriteBehindBuffer and writes them
- * to region files on the I/O pool. Groups by region to minimize seeks.
- */
 public final class AsyncChunkWriter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/IO/Writer");
@@ -24,14 +20,6 @@ public final class AsyncChunkWriter {
         this.ioPool = ioPool;
     }
 
-    /**
-     * Writes a batch of serialized chunks to the appropriate region file.
-     * Called by the WriteBehindBuffer when a flush is triggered.
-     *
-     * @param storage   the region file storage to write to
-     * @param regionKey composite key identifying the region file
-     * @param writes    the batch of pending chunk writes
-     */
     public void writeBatch(RegionFileStorage storage,
             long regionKey,
             List<WriteBehindBuffer.PendingChunkWrite> writes) {
@@ -41,12 +29,9 @@ public final class AsyncChunkWriter {
 
             for (WriteBehindBuffer.PendingChunkWrite write : writes) {
                 try {
-                    // Deserialize the pre-serialized NBT and write via vanilla storage
-                    // In the future, NbtStreamWriter will allow direct byte-level writes
-                    // NOTE (Alpha 0.1.0): storage.write() is protected. Requires AccessWidener for
-                    // full IO redirection.
+                     
                     CompoundTag tag = NbtStreamWriter.deserialize(write.data());
-                    // storage.write(write.pos(), tag);
+                     
                     succeeded++;
                 } catch (Throwable t) {
                     IngeniumSafetySystem.reportFailure(

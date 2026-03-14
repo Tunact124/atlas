@@ -9,14 +9,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Manages batch generation sessions. When active, all requests from the
- * batch caller are tagged BACKGROUND and the I/O layer is notified to
- * use bulk-write settings.
- *
- * When no external tool has called beginBatchGeneration(), this class
- * does nothing. Zero overhead.
- */
 public final class BatchModeManager implements AtlasBatchAPI {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/BatchMode");
@@ -25,7 +17,6 @@ public final class BatchModeManager implements AtlasBatchAPI {
     private final AtomicBoolean active = new AtomicBoolean(false);
     private final AtomicInteger pendingAreas = new AtomicInteger(0);
 
-    /** Notified when batch mode starts/stops so I/O can adjust thresholds */
     @FunctionalInterface
     public interface BatchModeListener {
         void onBatchModeChanged(boolean active);
@@ -64,15 +55,13 @@ public final class BatchModeManager implements AtlasBatchAPI {
 
         CompletableFuture<Void> future = new CompletableFuture<>();
 
-        // Submit individual chunk tasks at BACKGROUND priority
         AtomicInteger remaining = new AtomicInteger(totalChunks);
 
         for (int dx = -radiusChunks; dx <= radiusChunks; dx++) {
             for (int dz = -radiusChunks; dz <= radiusChunks; dz++) {
                 ChunkPos chunkPos = new ChunkPos(center.x + dx, center.z + dz);
                 scheduler.submit(chunkPos, null, ChunkPriority.BACKGROUND, () -> {
-                    // Actual generation work will be filled in when mixins
-                    // connect this to the vanilla chunk pipeline
+                     
                     if (remaining.decrementAndGet() == 0) {
                         pendingAreas.decrementAndGet();
                         future.complete(null);

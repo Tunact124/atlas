@@ -3,7 +3,7 @@ package com.atlas.scheduler;
 import com.atlas.api.QueueStatus;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,13 +12,6 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Central scheduler for all chunk generation tasks.
- *
- * Tasks are submitted to priority queues and drained by the thread pool manager.
- * Background throughput is governed by a PID controller (§3.3) that adjusts the
- * per-tick background budget based on MSPT.
- */
 public final class ChunkGenerationScheduler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/Scheduler");
@@ -35,7 +28,6 @@ public final class ChunkGenerationScheduler {
     private final ConcurrentLinkedQueue<ChunkGenerationTask> backgroundQueue = new ConcurrentLinkedQueue<>();
     private final ConcurrentLinkedQueue<ChunkGenerationTask> idleQueue = new ConcurrentLinkedQueue<>();
 
-    // Mid-tick queue: holds Runnables for CRITICAL work to be drained mid-tick
     private final ConcurrentLinkedQueue<Runnable> midTickCriticalQueue = new ConcurrentLinkedQueue<>();
     private final MidTickExecutor midTickExecutor;
 
@@ -49,7 +41,6 @@ public final class ChunkGenerationScheduler {
     private volatile int backgroundBudget = 64;
     private volatile boolean running = true;
 
-    // Kept for backward compat — new code should use AdaptiveThrottleController directly
     @Deprecated
     private final DynamicThrottle legacyThrottle;
 
@@ -86,7 +77,7 @@ public final class ChunkGenerationScheduler {
             case CRITICAL -> {
                 criticalQueue.add(task);
                 criticalDepth.incrementAndGet();
-                // Also enqueue for mid-tick execution
+                 
                 midTickCriticalQueue.add(task::compute);
                 poolManager.submitUrgent(task::compute);
             }
@@ -111,16 +102,16 @@ public final class ChunkGenerationScheduler {
         }
     }
 
-    /**
-     * Called once per server tick. Updates PID controller and drains queues.
-     */
     public void tick(MinecraftServer server) {
         if (!running) return;
 
-        long tickNanos = server.getAverageTickTimeNanos();
+        long totalNanos = 0;
+        long[] times = server.tickTimes;
+        for (long t : times) totalNanos += t;
+        long tickNanos = times.length > 0 ? totalNanos / times.length : 0;
+        
         double currentMspt = tickNanos / (double) NANOS_PER_MS;
 
-        // Update PID controller — sets background budget
         backgroundBudget = pidController.update(currentMspt);
         legacyThrottle.recordTickDuration(tickNanos);
 
@@ -132,25 +123,16 @@ public final class ChunkGenerationScheduler {
 
         if (!backgroundAllowed.get()) return;
 
-        // Drain background based on PID budget
         if (backgroundBudget > 0) {
             int toDrain = Math.min(backgroundBudget, backgroundDepth.get());
             drainQueue(backgroundQueue, backgroundDepth, toDrain);
         }
 
-        // Idle only when no other work and PID allows
         if (backgroundDepth.get() == 0 && backgroundBudget > 0) {
             drainQueue(idleQueue, idleDepth, Math.min(4, backgroundBudget));
         }
     }
 
-    /**
-     * Execute critical tasks during mid-tick window (§3.5).
-     * Called between entity tick and block tick phases.
-     *
-     * @param budgetNanos maximum nanoseconds to spend
-     * @return number of tasks executed
-     */
     public int executeMidTick(long budgetNanos) {
         return midTickExecutor.execute(budgetNanos);
     }

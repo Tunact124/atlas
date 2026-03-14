@@ -7,10 +7,6 @@ import java.util.concurrent.StructuredTaskScope;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 
-/**
- * Executes third-party generator code in a tightly controlled scope.
- * Utilizes Java 21 StructuredTaskScope for strict timeouts and thread lifecycle management.
- */
 public final class GeneratorSandbox {
 
     private static final Duration DEFAULT_TIMEOUT = Duration.ofMillis(500);
@@ -40,17 +36,16 @@ public final class GeneratorSandbox {
             throw new IllegalArgumentException("Timeout must be strictly positive");
         }
 
-        // ShutdownOnFailure transparently bubbles subtask exceptions or interrupts the worker on timeout
         try (var scope = new StructuredTaskScope.ShutdownOnFailure()) {
             final StructuredTaskScope.Subtask<T> subtask = scope.fork(task::get);
             
             try {
                 scope.joinUntil(Instant.now().plus(timeout));
-                scope.throwIfFailed(); // Propagates inner execution exceptions safely
+                scope.throwIfFailed();  
                 
                 return new SandboxResult<>(subtask.get(), null, false);
             } catch (final TimeoutException e) {
-                // Shut down scope to softly interrupt the runaway worker
+                 
                 scope.shutdown();
                 return new SandboxResult<>(null, e, true);
             } catch (final Throwable t) {

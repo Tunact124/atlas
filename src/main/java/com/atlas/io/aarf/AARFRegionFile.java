@@ -9,16 +9,11 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Objects;
 
-/**
- * Handles mapping and reading/writing of AARF region files.
- * Uses Java 21 FFM API (MemorySegment) for direct, zero-copy buffer access.
- */
 public final class AARFRegionFile implements AutoCloseable {
 
-    private static final long MAGIC_NUMBER = 0x41544C4153415246L; // 'ATLASARF'
+    private static final long MAGIC_NUMBER = 0x41544C4153415246L;  
     private static final int FORMAT_VERSION = 1;
     
-    // Header layout: Magic(8) + Version(4) + Flags(4) + 1024 * Entry(8+4+4+2)
     private static final long HEADER_OFFSET_MAGIC = 0L;
     private static final long HEADER_OFFSET_VERSION = 8L;
     private static final long HEADER_OFFSET_FLAGS = 12L;
@@ -40,7 +35,6 @@ public final class AARFRegionFile implements AutoCloseable {
                 StandardOpenOption.WRITE, 
                 StandardOpenOption.CREATE);
         
-        // The header table remains mapped for the lifetime of the RegionFile.
         this.sharedArena = Arena.ofShared();
         this.headerSegment = this.channel.map(FileChannel.MapMode.READ_WRITE, 0, EXPECTED_HEADER_SIZE, this.sharedArena);
         
@@ -48,9 +42,9 @@ public final class AARFRegionFile implements AutoCloseable {
     }
 
     private void initializeOrVerifyHeader() {
-        // We use UNALIGNED layouts because entries are packed 18 bytes wide.
+         
         final long magic = this.headerSegment.get(ValueLayout.JAVA_LONG_UNALIGNED, HEADER_OFFSET_MAGIC);
-        if (magic == 0L) { // Uninitialized file
+        if (magic == 0L) {  
             this.headerSegment.set(ValueLayout.JAVA_LONG_UNALIGNED, HEADER_OFFSET_MAGIC, MAGIC_NUMBER);
             this.headerSegment.set(ValueLayout.JAVA_INT_UNALIGNED, HEADER_OFFSET_VERSION, FORMAT_VERSION);
             this.headerSegment.set(ValueLayout.JAVA_INT_UNALIGNED, HEADER_OFFSET_FLAGS, 0);
@@ -64,9 +58,6 @@ public final class AARFRegionFile implements AutoCloseable {
         }
     }
 
-    /**
-     * Maps a specific chunk's data on-demand within a strictly confined arena.
-     */
     public MemorySegment readChunkSegment(final int chunkX, final int chunkZ, final Arena confinedArena) throws IOException {
         final int slot = (chunkX & 31) + ((chunkZ & 31) * 32);
         final long entryOffset = HEADER_TABLE_START + ((long) slot * ENTRY_SIZE_BYTES);

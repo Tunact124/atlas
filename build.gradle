@@ -1,0 +1,106 @@
+plugins {
+    id 'fabric-loom' version '1.9-SNAPSHOT'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+    maven { url = "https://maven.fabricmc.net/" }
+    maven { url = "https://jitpack.io" }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // MixinExtras for safe, chainable injections (bundled)
+    include(implementation(annotationProcessor(
+        "io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}"
+    )))
+
+    // Testing
+    testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
+    testImplementation "org.mockito:mockito-core:${project.mockito_version}"
+    testImplementation "org.mockito:mockito-junit-jupiter:${project.mockito_version}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
+    // JCTools: lock-free MPSC queues for the scheduler
+    include(implementation("org.jctools:jctools-core:4.0.3"))
+    include(implementation("com.github.luben:zstd-jni:1.5.6-3"))
+
+
+    // LWJGL Vulkan ??? compile-only, runtime provided by Minecraft's LWJGL
+    compileOnly("org.lwjgl:lwjgl-vulkan:3.3.4")
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.compilerArgs.addAll(['--add-modules=jdk.incubator.vector', '--enable-preview'])
+}
+
+java {
+    withSourcesJar()
+
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+            'Add-Modules': 'jdk.incubator.vector',
+            'Implementation-Title': 'Atlas',
+            'Implementation-Version': project.version
+        )
+    }
+    from("LICENSE") {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+}
+
+
+
+
+
+task runMappingsTest(type: JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.atlas.MappingsTest6'
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/atlas.accesswidener")
+    runs {
+        configureEach {
+            vmArgs "--add-modules=jdk.incubator.vector", "--enable-preview"
+        }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}

@@ -8,9 +8,6 @@ import jdk.jfr.StackTrace;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Protects the chunk scheduler from unbounded queue growth during catastrophic load (200+ players etc.).
- */
 public final class LoadShedder {
 
     private static final int MAX_QUEUE_DEPTH = 10000;
@@ -48,22 +45,22 @@ public final class LoadShedder {
     private void applySheddingStrategy(final int level) {
         switch (level) {
             case 0 -> {
-                // Restore normal operations
+                 
                 ConfigOverrides.setBackgroundTasksAllowed(true);
                 ConfigOverrides.setEffectivePredictionHorizonTicks(100);
                 ConfigOverrides.setViewDistanceReduction(0);
             }
             case 1 -> {
-                // Level 1: Kill background tasks
+                 
                 ConfigOverrides.setBackgroundTasksAllowed(false);
             }
             case 2 -> {
-                // Level 2: Kill predictive pre-loading entirely
+                 
                 ConfigOverrides.setBackgroundTasksAllowed(false);
                 ConfigOverrides.setEffectivePredictionHorizonTicks(0);
             }
             case 3 -> {
-                // Level 3: Reduce view distance by 2 for engine rendering scope
+                 
                 ConfigOverrides.setBackgroundTasksAllowed(false);
                 ConfigOverrides.setEffectivePredictionHorizonTicks(0);
                 ConfigOverrides.setViewDistanceReduction(2);
@@ -92,7 +89,6 @@ public final class LoadShedder {
         }
     }
 
-    // Dependency bridge representing dynamic config toggles bound to load shedding
     private static final class ConfigOverrides {
         static void setBackgroundTasksAllowed(boolean allowed) {}
         static void setEffectivePredictionHorizonTicks(int ticks) {}

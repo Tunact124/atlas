@@ -3,29 +3,21 @@ package com.atlas.control;
 import com.atlas.control.gp.GaussianProcessRegressor;
 import java.util.Arrays;
 
-/**
- * Bayesian Self-Tuner that actively searches for optimal PID gains (kp, ki, kd) 
- * via Expected Improvement over a Gaussian Process.
- */
 public final class PidAutoTuner {
 
-    // Safety Bounds
     private static final double MAX_KP = 2.0;
     private static final double MAX_KI = 0.5;
     private static final double MAX_KD = 1.0;
     
     private static final double EMERGENCY_MSPT_THRESHOLD = 80.0;
-    private static final int EMERGENCY_COOLDOWN_TICKS = 6000; // 5 minutes at 20tps
+    private static final int EMERGENCY_COOLDOWN_TICKS = 6000;  
 
     private final GaussianProcessRegressor gp = new GaussianProcessRegressor();
-    private final PidGains currentGains = new PidGains(0.5, 0.05, 0.1); // Safe Defaults
+    private final PidGains currentGains = new PidGains(0.5, 0.05, 0.1);  
     
     private int cooldownTicks = 0;
     private int consecutiveHighMspt = 0;
 
-    /**
-     * Called periodically (e.g. every 60 seconds) to evaluate the next best candidate.
-     */
     public PidGains tune(final double recentMsptVariance, final double currentMeanMspt) {
         if (this.cooldownTicks > 0) {
             this.cooldownTicks--;
@@ -34,7 +26,7 @@ public final class PidAutoTuner {
 
         if (currentMeanMspt > EMERGENCY_MSPT_THRESHOLD) {
             this.consecutiveHighMspt++;
-            if (this.consecutiveHighMspt > 5) { // Sustained lag
+            if (this.consecutiveHighMspt > 5) {  
                 triggerEmergencyRevert();
                 return this.currentGains;
             }
@@ -42,11 +34,8 @@ public final class PidAutoTuner {
             this.consecutiveHighMspt = 0;
         }
 
-        // 1. Record the result of the previous period's gains
-        // We want to MINIMIZE variance, so we feed negative variance to the GP
         this.gp.addObservation(new double[]{currentGains.kp, currentGains.ki, currentGains.kd}, -recentMsptVariance);
 
-        // 2. Search for the next best candidate via grid search over Expected Improvement
         double bestEi = Double.NEGATIVE_INFINITY;
         double[] bestCandidate = new double[]{this.currentGains.kp, this.currentGains.ki, this.currentGains.kd};
 
@@ -63,7 +52,6 @@ public final class PidAutoTuner {
             }
         }
 
-        // Apply and return
         this.currentGains.kp = bestCandidate[0];
         this.currentGains.ki = bestCandidate[1];
         this.currentGains.kd = bestCandidate[2];

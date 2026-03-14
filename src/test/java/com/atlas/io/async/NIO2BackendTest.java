@@ -24,11 +24,9 @@ class NIO2BackendTest {
 
             byte[] testData = "ATLAS chunk data payload for round-trip test!".getBytes();
 
-            // Write
             CompletableFuture<Void> writeFuture = backend.writeAsync(file, testData, 0);
             writeFuture.get(5, TimeUnit.SECONDS);
 
-            // Read back
             CompletableFuture<byte[]> readFuture = backend.readAsync(file, 0, testData.length);
             byte[] result = readFuture.get(5, TimeUnit.SECONDS);
 
@@ -45,16 +43,13 @@ class NIO2BackendTest {
             Path file = tempDir.resolve("offset_test.arf");
             Files.createFile(file);
 
-            // Write header padding
             byte[] header = new byte[64];
-            header[0] = 0x41; // 'A'
+            header[0] = 0x41;  
             backend.writeAsync(file, header, 0).get(5, TimeUnit.SECONDS);
 
-            // Write data at offset 64
             byte[] payload = {1, 2, 3, 4, 5};
             backend.writeAsync(file, payload, 64).get(5, TimeUnit.SECONDS);
 
-            // Read only the payload
             byte[] readPayload = backend.readAsync(file, 64, 5).get(5, TimeUnit.SECONDS);
             assertArrayEquals(payload, readPayload);
         } finally {
@@ -67,7 +62,7 @@ class NIO2BackendTest {
         NIO2Backend backend = new NIO2Backend(1);
         try {
             Path file = tempDir.resolve("new_file.arf");
-            // openFile with CREATE option should create it
+             
             byte[] data = {42};
             backend.writeAsync(file, data, 0).get(5, TimeUnit.SECONDS);
             assertTrue(Files.exists(file));

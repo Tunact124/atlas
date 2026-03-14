@@ -10,10 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Parallel Noise & Biome Population.
- * Divides chunk sections by height and processes them concurrently.
- */
 public final class ParallelTerrainPopulator {
 
     @FunctionalInterface

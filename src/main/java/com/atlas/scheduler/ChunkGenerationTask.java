@@ -1,7 +1,7 @@
 package com.atlas.scheduler;
 
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkStatus;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -86,7 +86,7 @@ public final class ChunkGenerationTask extends RecursiveAction implements Compar
             if (pm != null) {
                 dependent.onDependencyComplete(pm);
             } else {
-                // Fallback: decrement without auto-submit (should not happen in normal flow)
+                 
                 dependent.remainingDeps.decrementAndGet();
             }
         }

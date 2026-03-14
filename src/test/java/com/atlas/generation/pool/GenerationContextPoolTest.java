@@ -8,11 +8,11 @@ class GenerationContextPoolTest {
 
     @Test
     void bufferSizesMatchMinecraftDimensions() {
-        assertEquals(98304, GenerationContext.BLOCK_BUFFER_SIZE);   // 16×16×384
-        assertEquals(98304, GenerationContext.DENSITY_BUFFER_SIZE); // 16×16×384
-        assertEquals(256, GenerationContext.HEIGHTMAP_BUFFER_SIZE); // 16×16
-        assertEquals(1536, GenerationContext.BIOME_BUFFER_SIZE);    // 4×4×96
-        assertEquals(2425, GenerationContext.NOISE_COLUMN_SIZE);    // 5×5×97
+        assertEquals(98304, GenerationContext.BLOCK_BUFFER_SIZE);    
+        assertEquals(98304, GenerationContext.DENSITY_BUFFER_SIZE);  
+        assertEquals(256, GenerationContext.HEIGHTMAP_BUFFER_SIZE);  
+        assertEquals(1536, GenerationContext.BIOME_BUFFER_SIZE);     
+        assertEquals(2425, GenerationContext.NOISE_COLUMN_SIZE);     
     }
 
     @Test
@@ -20,11 +20,9 @@ class GenerationContextPoolTest {
         GenerationContext ctx = GenerationContextPool.acquire();
         assertNotNull(ctx);
 
-        // Modify a buffer
         ctx.blockPalette()[0] = 42;
         ctx.markBlocksDirty(1);
 
-        // Re-acquire should reset
         GenerationContext ctx2 = GenerationContextPool.acquire();
         assertSame(ctx, ctx2, "ThreadLocal should return same instance");
         assertEquals(0, ctx2.blockPalette()[0], "Buffer should be cleared after reset");
@@ -34,17 +32,14 @@ class GenerationContextPoolTest {
     void dirtyTrackingClearsOnlyUsedRange() {
         GenerationContext ctx = GenerationContextPool.acquire();
 
-        // Dirty first 10 elements
         for (int i = 0; i < 10; i++) {
             ctx.blockPalette()[i] = i + 1;
         }
         ctx.markBlocksDirty(10);
 
-        // Also write far into density buffer
         ctx.densityBuffer()[50000] = 3.14;
         ctx.markDensityDirty(50001);
 
-        // Reset should clear dirty ranges
         ctx.reset();
         assertEquals(0, ctx.blockPalette()[0]);
         assertEquals(0, ctx.blockPalette()[9]);
@@ -56,7 +51,7 @@ class GenerationContextPoolTest {
         GenerationContext ctx = GenerationContextPool.acquire();
         long initial = ctx.reuseCount();
 
-        GenerationContextPool.acquire(); // triggers reset
+        GenerationContextPool.acquire();  
         assertEquals(initial + 1, ctx.reuseCount());
 
         GenerationContextPool.acquire();
@@ -67,7 +62,7 @@ class GenerationContextPoolTest {
     void memoryFootprintIsReasonable() {
         GenerationContext ctx = new GenerationContext();
         long footprint = ctx.memoryFootprint();
-        // ~1.5-2 MB is expected
+         
         assertTrue(footprint > 1_000_000, "Footprint should be > 1MB");
         assertTrue(footprint < 5_000_000, "Footprint should be < 5MB");
     }
@@ -77,10 +72,8 @@ class GenerationContextPoolTest {
         GenerationContext ctx1 = GenerationContextPool.acquire();
         GenerationContextPool.evict();
 
-        // After evict, acquire creates a new context
         GenerationContext ctx2 = GenerationContextPool.acquire();
-        // New context may or may not be same object depending on GC,
-        // but its reuse count should be 1 (incremented during acquire() -> reset())
+         
         assertEquals(1, ctx2.reuseCount());
     }
 

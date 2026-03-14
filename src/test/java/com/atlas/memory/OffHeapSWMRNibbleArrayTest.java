@@ -35,7 +35,6 @@ class OffHeapSWMRNibbleArrayTest {
         OffHeapSWMRNibbleArray nibbles = new OffHeapSWMRNibbleArray(seg, 0);
         nibbles.clear();
 
-        // Even index stores in low nibble, odd in high nibble
         nibbles.set(0, 5);
         nibbles.set(1, 10);
 
@@ -55,7 +54,6 @@ class OffHeapSWMRNibbleArrayTest {
         byte[] exported = nibbles.toByteArray();
         assertEquals(OffHeapSWMRNibbleArray.BYTE_SIZE, exported.length);
 
-        // Write to a new buffer and verify
         ByteBuffer seg2 = allocateBuffer(OffHeapSWMRNibbleArray.BYTE_SIZE);
         OffHeapSWMRNibbleArray nibbles2 = new OffHeapSWMRNibbleArray(seg2, 0);
         nibbles2.fromByteArray(exported);
@@ -90,7 +88,7 @@ class OffHeapSWMRNibbleArrayTest {
 
     @Test
     void boundsCheckOnConstruction() {
-        ByteBuffer seg = allocateBuffer(100); // too small
+        ByteBuffer seg = allocateBuffer(100);  
         assertThrows(IllegalArgumentException.class,
                 () -> new OffHeapSWMRNibbleArray(seg, 0));
     }

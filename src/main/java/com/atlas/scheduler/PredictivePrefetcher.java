@@ -10,15 +10,6 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Predictive chunk prefetcher per spec §3.4.
- *
- * Uses constant-velocity extrapolation with exponential confidence decay
- * to predict which chunks a player will need. Submits prefetch tasks at
- * BACKGROUND priority (or higher for special events like portals/teleports).
- *
- * Runs once per second per player.
- */
 public final class PredictivePrefetcher {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/Prefetch");
@@ -35,13 +26,6 @@ public final class PredictivePrefetcher {
         this.scheduler = scheduler;
     }
 
-    /**
-     * Predict and prefetch chunks for a player. Call once per second.
-     *
-     * @param player       the server player
-     * @param predictor    the Kalman filter movement predictor for this player
-     * @param isFlying     whether the player is elytra-flying
-     */
     public void prefetchForPlayer(ServerPlayer player, PlayerMovementPredictor predictor,
                                   boolean isFlying) {
         if (!AtlasConfig.get().enableBackgroundGeneration) return;
@@ -71,8 +55,7 @@ public final class PredictivePrefetcher {
         int submitted = 0;
         for (PrefetchTarget target : targets) {
             scheduler.submit(target.pos(), null, ChunkPriority.BACKGROUND, () -> {
-                // Prefetch work: ensure chunk is at FULL status.
-                // Actual generation hooks connect via mixins.
+                 
             });
             submitted++;
         }
@@ -83,9 +66,6 @@ public final class PredictivePrefetcher {
         }
     }
 
-    /**
-     * Prefetch for a teleport destination at CRITICAL priority.
-     */
     public void prefetchTeleportDestination(double destX, double destZ, int radius) {
         int centerCX = (int) Math.floor(destX) >> 4;
         int centerCZ = (int) Math.floor(destZ) >> 4;
@@ -101,9 +81,6 @@ public final class PredictivePrefetcher {
         LOGGER.debug("Prefetched teleport destination ({}, {}) radius={}", centerCX, centerCZ, radius);
     }
 
-    /**
-     * Prefetch for a portal transition at NORMAL priority.
-     */
     public void prefetchPortalDestination(double destX, double destZ) {
         int centerCX = (int) Math.floor(destX) >> 4;
         int centerCZ = (int) Math.floor(destZ) >> 4;

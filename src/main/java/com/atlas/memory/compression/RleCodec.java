@@ -4,16 +4,6 @@ import com.atlas.memory.OffHeapChunkHeader;
 
 import java.io.ByteArrayOutputStream;
 
-/**
- * Run-length encoding for section data.
- * Extremely effective for air-heavy or uniform sections.
- *
- * Format: repeated (count, value) pairs.
- * Count is encoded as 1 or 2 bytes:
- *   - If run length <= 127: single byte (0x00..0x7F)
- *   - If run length <= 32767: two bytes with high bit set on first byte (big-endian)
- * This avoids scanning ambiguity and keeps the format self-describing.
- */
 public final class RleCodec implements CompressionCodec {
 
     public static final RleCodec INSTANCE = new RleCodec();
@@ -88,7 +78,7 @@ public final class RleCodec implements CompressionCodec {
         if (length <= SHORT_RUN_MAX) {
             out.write(length);
         } else {
-            // High bit set on first byte signals two-byte length
+             
             out.write(LONG_RUN_MARKER | (length >> 8));
             out.write(length & 0xFF);
         }

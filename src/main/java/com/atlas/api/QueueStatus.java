@@ -1,8 +1,5 @@
 package com.atlas.api;
 
-/**
- * Snapshot of ATLAS generation queue depths, one count per priority tier.
- */
 public record QueueStatus(int criticalDepth, int normalDepth, int backgroundDepth) {
 
     public int totalDepth() {

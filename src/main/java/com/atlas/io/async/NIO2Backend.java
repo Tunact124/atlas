@@ -14,12 +14,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Real NIO2 async I/O backend using AsynchronousFileChannel + CompletionHandler.
- *
- * All buffers are direct (ByteBuffer.allocateDirect) to enable zero-copy
- * handoff to VAPOR's off-heap memory system and avoid GC pressure entirely.
- */
 public final class NIO2Backend implements AsyncIOBackend {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/NIO2");
@@ -36,10 +30,6 @@ public final class NIO2Backend implements AsyncIOBackend {
         });
     }
 
-    /**
-     * Open (or reuse) an async file channel for the given path.
-     * Channels are cached and shared across concurrent operations.
-     */
     public AsynchronousFileChannel openFile(Path path) throws IOException {
         AsynchronousFileChannel existing = openChannels.get(path);
         if (existing != null && existing.isOpen()) {
@@ -55,11 +45,6 @@ public final class NIO2Backend implements AsyncIOBackend {
         return channel;
     }
 
-    /**
-     * Async read from an open file path at the given offset.
-     * Returns data via CompletableFuture — caller never blocks.
-     * Uses direct ByteBuffer for zero-copy VAPOR compatibility.
-     */
     public CompletableFuture<byte[]> readAsync(Path path, long offset, int size) {
         CompletableFuture<byte[]> future = new CompletableFuture<>();
         try {
@@ -87,10 +72,6 @@ public final class NIO2Backend implements AsyncIOBackend {
         return future;
     }
 
-    /**
-     * Async write to an open file path at the given offset.
-     * Uses direct ByteBuffer for zero-copy VAPOR compatibility.
-     */
     public CompletableFuture<Void> writeAsync(Path path, byte[] data, long offset) {
         CompletableFuture<Void> future = new CompletableFuture<>();
         try {
@@ -117,7 +98,6 @@ public final class NIO2Backend implements AsyncIOBackend {
         return future;
     }
 
-    // Legacy interface methods — delegate to stub for backward compat
     @Override
     public CompletableFuture<byte[]> readAsync(long fileDescriptor, long offset, int size) {
         return CompletableFuture.failedFuture(
@@ -135,7 +115,6 @@ public final class NIO2Backend implements AsyncIOBackend {
         return "NIO2";
     }
 
-    /** Close a specific file channel. */
     public void closeFile(Path path) {
         AsynchronousFileChannel channel = openChannels.remove(path);
         if (channel != null && channel.isOpen()) {

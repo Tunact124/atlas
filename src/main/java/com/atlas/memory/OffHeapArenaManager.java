@@ -8,15 +8,11 @@ import java.nio.ByteBuffer;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Owns the off-heap native memory budget for NBT I/O and generation
- * scratchpads.
- */
 public final class OffHeapArenaManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("Atlas/OffHeap");
 
-    public static final int CHUNK_BUFFER_SIZE = 1024 * 128; // 128 KB per chunk usually
+    public static final int CHUNK_BUFFER_SIZE = 1024 * 128;  
     private static final ConcurrentLinkedQueue<ByteBuffer> POOL = new ConcurrentLinkedQueue<>();
     private static final AtomicLong allocatedBytes = new AtomicLong(0);
 
