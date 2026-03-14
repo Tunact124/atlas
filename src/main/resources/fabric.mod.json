@@ -18,6 +18,9 @@
     "entrypoints": {
         "main": [
             "com.atlas.core.AtlasMod"
+        ],
+        "preLaunch": [
+            "com.atlas.core.AtlasPreLaunch"
         ]
     },
     "accessWidener": "atlas.accesswidener",
