@@ -9,7 +9,8 @@
         "generation.NoiseBasedChunkGeneratorMixin",
         "generation.LevelChunkSectionMixin",
         "generation.JigsawPlacementMixin",
-        "generation.StructureTemplatePaletteMixin"
+        "generation.StructureTemplatePaletteMixin",
+        "generation.ChunkNoiseSamplerMixin"
     ],
     "client": [],
     "server": [
