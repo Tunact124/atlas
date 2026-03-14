@@ -1,35 +1,32 @@
-# Dependencies
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Build outputs
-dist/
+# Gradle
+.gradle/
 build/
-*.log
 
-# Environment files
-.env
-.env.*
-!.env.example
+# Fabric
+.fabric/
+run/
+logs/
 
-# IDE files
-.vscode/
+# IDEs
 .idea/
-*.swp
-*.swo
+*.iml
+.vscode/
+bin/
+out/
 
-# OS files
+# OS
 .DS_Store
 Thumbs.db
 
-# Temporary files
+# Atlas specific
+*.log
 *.tmp
 *.temp
-.cache/
+cache/
+benchmark_run/
+benchmark/atlas/
+benchmark/c2me/
+benchmark/vanilla/
 
-# Sensitive files (auto-detected)
-build
-build.gradle
-
+# Java
+*.class
